@@ -2,32 +2,27 @@
 
 `kairyu-bench` が公式ハーネスで実測したスコアの記録です。単位はすべて `%`。
 
-他モデルの値は各提供元・第三者機関の公開値で、[`docs/model-comparison.md`](https://github.com/ytworks/kairyu-bench/blob/main/docs/model-comparison.md) から転記しています。**測定条件が同一とは限らない**ため、比較は参考値として扱ってください（末尾の「比較時の注意」を参照）。
-
-## サマリ
-
-| Benchmark | kairyu-auto-max（実測） | 評価数 | 採点方式 | 測定日 |
-| --- | ---: | ---: | --- | --- |
-| SWE-bench Pro | **62.11** | 731/731 | `swebench-official-resolved-percent` | 2026-08-25 |
-| Terminal-Bench 2.1 | **58.43** | 89/89 | `harbor-official-task-reward` | 2026-08-22 |
-
 ## SWE-bench Pro
 
 公開テスト split 全 731 問をフル実行。resolved **454/731 = 62.11%**。
 
-| モデル | スコア | 種別 |
-| --- | ---: | --- |
-| Fable 5 | 80.3 | 公開値 |
-| Fugu Ultra | 73.7 | 公開値 |
-| Qwen3.8 MAX | 67.7 | 公開値 |
-| GPT-5.6 Sol | 64.6 | 公開値 |
-| GLM-5.2 | 62.1 | 公開値 |
-| **kairyu-auto-max** | **62.11** | **実測（本ハーネス）** |
-| Fugu | 59.0 | 公開値 |
-| DeepSeek-V4-Flash-0731 | — | 公開値なし |
-| Kimi K3 | — | 公開値なし |
+### 他モデルとの比較
 
-GLM-5.2 の公開値 62.1 とほぼ同水準、Fugu（59.0）を上回り、GPT-5.6 Sol（64.6）を 2.5 ポイント下回る位置です。
+他モデルの値は各提供元・第三者機関の公開値です。**測定条件が同一とは限らない**ため、比較は参考値として扱ってください（末尾の「比較時の注意」を参照）。`—` は公開値なしであり、0 点ではありません。
+
+| モデル | スコア | 種別 | 出典 |
+| --- | ---: | --- | --- |
+| Fable 5 | 80.3 | 公開値 | Anthropic 公式発表（2026-06-09） |
+| Fugu Ultra | 73.7 | 公開値 | Sakana AI Fugu release（2026-07-23） |
+| Qwen3.8 MAX | 67.7 | 公開値 | Qwen launch benchmark table（2026-08-03） |
+| GPT-5.6 Sol | 64.6 | 公開値 | OpenAI 公式発表（2026-07-09） |
+| GLM-5.2 | 62.1 | 公開値 | Z.ai モデルカード（2026-06-16） |
+| **kairyu-auto-max** | **62.11** | **実測（本ハーネス）** | 本ページ |
+| Fugu | 59.0 | 公開値 | Sakana AI Fugu release（2026-07-23） |
+| DeepSeek-V4-Flash-0731 | — | 公開値なし | — |
+| Kimi K3 | — | 公開値なし | — |
+
+GLM-5.2 の公開値 62.1 とほぼ同水準、Fugu（59.0）を 3.1 ポイント上回り、GPT-5.6 Sol（64.6）を 2.5 ポイント下回る位置です。最上位の Fable 5（80.3）とは 18.2 ポイントの開きがあります。
 
 ### リポジトリ別 resolved 率
 
@@ -49,7 +44,7 @@ flipt-io/flipt が全体平均より 24.5 ポイント低く、かつ 85 問と�
 
 ### 所要時間の分布
 
-1 問あたり中央値 7.8 分、平均 13.0 分、最長 252.7 分（gravitational/teleport）。60 分超は 731 問中ごく少数で、所要時間と resolved 率の間に明確な相関は見られませんでした（10 分未満 64.5% に対し 60 分超 62.5%）。
+1 問あたり中央値 7.8 分、平均 13.0 分、最長 252.7 分（gravitational/teleport）。所要時間と resolved 率の間に明確な相関は見られませんでした（10 分未満 64.5% に対し 60 分超 62.5%）。
 
 ### 実行条件
 
@@ -59,49 +54,29 @@ flipt-io/flipt が全体平均より 24.5 ポイント低く、かつ 85 問と�
 | dataset | `ScaleAI/SWE-bench_Pro` @ `7ab5114912baf22bb098818e604c02fe7ad2c11f` |
 | 評価器 | 公式 `scaleapi/SWE-bench_Pro-os` + `jefzda/sweap-images` |
 | エージェント | `SWE-agent/mini-swe-agent` @ `a83fcae82d2a08f0ee0c688f9d137b3566c097f8`（v2.4.6） |
+| 採点方式 | `swebench-official-resolved-percent` |
 | 並列数 | 4（`KAIRYU_BENCH_SWEBENCH_PRO_WORKERS=4`） |
 | 試行回数 | 1 |
 | endpoint fingerprint | `sha256:266f192499114634` |
 | 所要時間 | 40 時間 15 分（2026-08-23 16:33 〜 2026-08-25 08:48 JST） |
 | エラー | 0（生成失敗・評価失敗・クリーンアップ失敗いずれもなし） |
 
-## Terminal-Bench 2.1
-
-全 89 タスクをフル実行。mean reward **58.43%**。
-
-| モデル | スコア | 種別 |
-| --- | ---: | --- |
-| GPT-5.6 Sol | 88.8 | 公開値 |
-| Kimi K3 | 88.3 | 公開値 |
-| Fable 5 | 88.0 | 公開値 |
-| Qwen3.8 MAX | 86.6 | 公開値 |
-| DeepSeek-V4-Flash-0731 | 82.7 | 公開値 |
-| Fugu Ultra | 82.1 | 公開値 |
-| GLM-5.2 | 81.0 | 公開値 |
-| Fugu | 80.2 | 公開値 |
-| **kairyu-auto-max** | **58.43** | **実測（本ハーネス）** |
-
-### 実行条件
-
-| 項目 | 値 |
-| --- | --- |
-| run-id | `terminal-bench-terminus2-full-4w-20260822-r2` |
-| dataset | `terminal-bench/terminal-bench-2-1` @ `2.1` |
-| ハーネス | Harbor @ `ea2fee78517f2e591bad69fcf1e6731f9c23ec99` |
-| エージェント | `terminus-2` |
-| 並列数 | 4 |
-| 試行回数 | 1 |
-| endpoint fingerprint | `sha256:f706447b7253bbe3` |
-| 所要時間 | 6 時間 21 分（2026-08-22 23:07 〜 2026-08-23 05:28 JST） |
-
 ## 比較時の注意
 
 - **測定条件は同一ではありません。** 他モデルの値は各提供元が独自の足場・試行回数・プロンプトで測定したもので、本ハーネスの実測値と厳密な同条件比較にはなりません。
 - **試行回数は 1 回**です。複数試行の平均を公開しているモデルとは分散の扱いが異なります。
-- SWE-bench Pro の公開テスト split（731 問）を使用しています。商用 split は対象外です。
-- 2 つの実測値は endpoint fingerprint が異なります（`266f1924…` と `f706447b…`）。同一モデル ID `kairyu-auto-max` ですが、エンドポイント構成が同一である保証はありません。
-- Terminal-Bench はエージェント実装（`terminus-2`）の性能を強く含みます。他モデルの公開値は各社独自のエージェント足場による測定です。
+- 公開テスト split（731 問）を使用しています。商用 split は対象外です。
+
+## 出典
+
+- **Sakana AI** — [Fugu release](https://sakana.ai/fugu-release/), primary, published 2026-07-23, retrieved 2026-08-11
+- **Anthropic** — [Claude Fable 5 and Claude Mythos 5](https://www.anthropic.com/news/claude-fable-5-mythos-5), primary, published 2026-06-09, retrieved 2026-08-11
+- **OpenAI** — [Introducing GPT-5.6](https://openai.com/index/gpt-5-6/), primary, published 2026-07-09, retrieved 2026-08-11
+- **Qwen** — [Qwen3.8 launch benchmark table](https://qwen.ai/blog?id=qwen3.8), primary image transcription, published 2026-08-03, retrieved 2026-08-11
+- **Z.ai** — [GLM-5.2 model card](https://huggingface.co/zai-org/GLM-5.2), primary, published 2026-06-16, retrieved 2026-08-11
+
+公開値は [`kairyu@9a00f39` の参照カタログ](https://github.com/ytworks/kairyu/blob/9a00f39cd60581d70baadb76d7df2737671e790c/kairyu/bench/reference.py) 経由で転記しています。
 
 ## 生データ
 
-各 run の完全な成果物（`report.md` / `report.json` / `normalized/` / 問題単位の予測・評価結果・ログ）はリポジトリの `results/<run-id>/` に保全しています。
+この run の完全な成果物（`report.md` / `report.json` / `normalized/` / 問題単位の予測・評価結果・ログ）は `results/swe-bench-pro-full-4w-20260823/` に保全しています。
