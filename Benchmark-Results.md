@@ -1,19 +1,29 @@
 # SWE-bench Pro
 
-`kairyu-bench` による `kairyu-auto-max` の実測値を、他モデルの公開値と並べたものです。単位は `%`。`—` は公開値なしで、0 点ではありません。
+`kairyu-bench` による `kairyu-auto-max` の実測値を、他モデルの公開値と並べたものです。単位は `%`。`—` は公開値なしで、0 点ではありません。他モデルの値は本リポジトリの [`docs/model-comparison.md`](https://github.com/ytworks/kairyu-bench/blob/main/docs/model-comparison.md)（2026-08-27 に一次ソース照合済み）の SWE-Bench Pro 行と同一です。
 
-| モデル | スコア |
-| --- | ---: |
-| Fable 5 | 80.3 |
-| Fugu Ultra | 73.7 |
-| **kairyu-auto-max（実測・2026-08-26 run）** | **69.22** |
-| Qwen3.8 MAX | 67.7 |
-| GPT-5.6 Sol | 64.6 |
-| GLM-5.2 | 62.1 |
-| kairyu-auto-max（実測・2026-08-23 run） | 62.11 |
-| Fugu | 59.0 |
-| DeepSeek-V4-Flash-0731 | — |
-| Kimi K3 | — |
+| モデル | スコア | 出典 |
+| --- | ---: | --- |
+| Claude Mythos 5 | 80.3 | [S3] |
+| Claude Fable 5 | 80.0 | [S3] |
+| Claude Opus 5 | 79.2 | [S18] |
+| Fugu Ultra | 73.7 | [S1] |
+| **kairyu-auto-max（実測・2026-08-26 run）** | **69.22** | 本ページ |
+| Claude Opus 4.8 | 69.2 | [S17] |
+| Qwen3.8 MAX | 67.7 | [S6] |
+| GPT-5.6 Sol | 64.6 | [S4] |
+| Qwen3.8-Flash-Next | 62.5 | [S14] |
+| kairyu-auto-max（実測・2026-08-23 run） | 62.11 | 本ページ |
+| GLM-5.2 | 62.1 | [S7] |
+| Qwen3.8-27B | 61.7 | [S16] |
+| GPT-5.5 | 59.4 | [S4] |
+| Fugu | 59.0 | [S1] |
+| Gemini 3.1 Pro | 54.2 | [S19] |
+| Gemma 4 31B | — | |
+| DeepSeek-V4-Flash-0731 | — | |
+| DeepSeek-V4-Flash-Vision-Exp | — | |
+| GLM-5.3 | — | |
+| Kimi K3 | — | |
 
 ## 実測値について
 
@@ -23,7 +33,36 @@
 | `swe-bench-pro-full-4w-20260823` | 2026-08-23 16:33 〜 2026-08-25 08:48 | 454/731 | 62.11 |
 
 - どちらも公開テスト split 全 731 問のフル実行（`--limit` なし）、公式評価器 `scaleapi/SWE-bench_Pro-os` による採点、4 並列、1 試行です。dataset・エージェント（mini-swe-agent）・評価器・endpoint fingerprint は両 run で同一で、`kairyu-bench` 側の条件差はありません。
-- 最新 run では 8 問で mini-swe-agent のタスクコンテナ起動（`docker run`）が exit 125 で失敗し、空パッチのまま未解決として集計されています（分母 731 に含む）。この 8 問を除いても採点方法上スコアは変わりません。
+- 最新 run では 8 問で mini-swe-agent のタスクコンテナ起動（`docker run`）が exit 125 で失敗し、空パッチのまま未解決として集計されています（分母 731 に含む）。
 - 完全な成果物は `results/<run-id>/` に保全しています。
 
-他モデルの値は各提供元の公開値（Anthropic、Sakana AI、Qwen、OpenAI、Z.ai）で、測定条件は同一ではありません。
+## 比較時の注意
+
+- 他モデルの値は各提供元が独自の足場・試行回数で測定した公開値で、本ハーネス（mini-swe-agent、1 試行）と同条件ではありません。
+- Fable 5 の 80.0 はシステムカード（S3, Table 8.1.A）の値です。以前このページに載せていた 80.3 は Mythos 5 の値でした。
+- Qwen3.8-27B と Qwen3.8-Flash-Next は Qwen が Claude Code ハーネスで測定した値、Gemini 3.1 Pro は Public サブセットの公表値です。
+- GLM-5.3・Kimi K3・DeepSeek-V4 系・Gemma 4 は SWE-bench Pro を公表していません（DeepSWE 等の別ベンチマークのみ）。
+
+## 出典
+
+- **S1** — [Fugu release](https://sakana.ai/fugu-release/), Sakana AI, 2026-07-23
+- **S3** — [Claude Fable 5 & Claude Mythos 5 System Card](https://www-cdn.anthropic.com/2f9323abbcc4abe219577539efe19a623c9ca2bd/Claude%20Fable%205%20%26%20Claude%20Mythos%205%20System%20Card.pdf), Anthropic, 2026-06-09
+- **S4** — [Introducing GPT-5.6](https://openai.com/index/gpt-5-6/), OpenAI, 2026-07-09
+- **S6** — [Qwen3.8 launch benchmark table](https://qwen.ai/blog?id=qwen3.8), Qwen, 2026-08-03
+- **S7** — [GLM-5.2 model card](https://huggingface.co/zai-org/GLM-5.2), Z.ai, 2026-06-16
+- **S14** — [Qwen3.8-Flash-Next model card](https://huggingface.co/Qwen/Qwen3.8-Flash-Next), Qwen, 2026-08-26
+- **S16** — [Qwen3.8-27B model card](https://huggingface.co/Qwen/Qwen3.8-27B), Qwen, 2026-08
+- **S17** — [Introducing Claude Opus 4.8](https://www.anthropic.com/news/claude-opus-4-8), Anthropic, 2026-05-28
+- **S18** — [Claude Opus 5 System Card](https://www-cdn.anthropic.com/b514064af1408018e64b1ad24e7d5e75850b4ffd/Claude%20Opus%205%20System%20Card.pdf), Anthropic, 2026-07-24
+- **S19** — [Gemini 3.1 Pro model page](https://deepmind.google/models/gemini/pro/), Google DeepMind
+
+[S1]: https://sakana.ai/fugu-release/
+[S3]: https://www-cdn.anthropic.com/2f9323abbcc4abe219577539efe19a623c9ca2bd/Claude%20Fable%205%20%26%20Claude%20Mythos%205%20System%20Card.pdf
+[S4]: https://openai.com/index/gpt-5-6/
+[S6]: https://qwen.ai/blog?id=qwen3.8
+[S7]: https://huggingface.co/zai-org/GLM-5.2
+[S14]: https://huggingface.co/Qwen/Qwen3.8-Flash-Next
+[S16]: https://huggingface.co/Qwen/Qwen3.8-27B
+[S17]: https://www.anthropic.com/news/claude-opus-4-8
+[S18]: https://www-cdn.anthropic.com/b514064af1408018e64b1ad24e7d5e75850b4ffd/Claude%20Opus%205%20System%20Card.pdf
+[S19]: https://deepmind.google/models/gemini/pro/
