@@ -1,6 +1,6 @@
 # SWE-bench Pro
 
-`kairyu-bench` による実測値を、他モデルの公開値と並べたものです。単位は `%`。`—` は公開値なしで、0 点ではありません。実測値以外は本リポジトリの [`docs/model-comparison.md`](https://github.com/ytworks/kairyu-bench/blob/main/docs/model-comparison.md)（2026-08-27 に一次ソース照合済み）の SWE-Bench Pro 行と同一です。
+`kairyu-bench` による実測値を、他モデルの公開値と並べたものです。単位は `%`。`—` は対象評価の公表値が未確認で、0 点ではありません。実測値以外は[公開ベンチマーク比較](Model-Comparison) の SWE-Bench Pro 行と同一です。既存モデルは 2026-08-27 に一次ソース照合済み、GPT-6 Astra は 2026-09-05 に公式発表を確認しました。
 
 | モデル | スコア | 出典 |
 | --- | ---: | --- |
@@ -21,6 +21,7 @@
 | Fugu | 59.0 | [S1] |
 | **DeepSeek-V4-Flash-Vision-Exp（実測・2026-09-05 run）** | **55.13** | 本ページ |
 | Gemini 3.1 Pro | 54.2 | [S19] |
+| GPT-6 Astra | — | [S21] |
 | Gemma 4 31B | — | |
 | GLM-5.3 | — | |
 | Kimi K3 | — | |
@@ -47,6 +48,7 @@
 - Fable 5 の 80.0 はシステムカード（S3, Table 8.1.A）の値です。以前このページに載せていた 80.3 は Mythos 5 の値でした。
 - Qwen3.8-27B と Qwen3.8-Flash-Next は Qwen が Claude Code ハーネスで測定した値、Gemini 3.1 Pro は Public サブセットの公表値です。
 - DeepSeek-V4-Flash-0731 の 61.56 と DeepSeek-V4-Flash-Vision-Exp の 55.13 は本ページの実測値で、提供元の公表値ではありません。GLM-5.3・Kimi K3・Gemma 4 は SWE-bench Pro を公表していません（DeepSWE 等の別ベンチマークのみ）。
+- GPT-6 Astra の公式発表（S21）に SWE-bench Pro の公表値は見当たりません（2026-09-05 確認）。同発表の DeepSWE v1.1 **74.1%** は別の評価であり、SWE-bench Pro の値として代入していません。公表スコアと条件は [GPT-6 Astra の公表ベンチマーク](GPT-6-Astra-Benchmarks) を参照してください。
 
 ## 出典
 
@@ -60,6 +62,7 @@
 - **S17** — [Introducing Claude Opus 4.8](https://www.anthropic.com/news/claude-opus-4-8), Anthropic, 2026-05-28
 - **S18** — [Claude Opus 5 System Card](https://www-cdn.anthropic.com/b514064af1408018e64b1ad24e7d5e75850b4ffd/Claude%20Opus%205%20System%20Card.pdf), Anthropic, 2026-07-24
 - **S19** — [Gemini 3.1 Pro model page](https://deepmind.google/models/gemini/pro/), Google DeepMind
+- **S21** — [GPT-6 Astra: A new generation of intelligence](https://openai.com/index/gpt-6-astra/), OpenAI（2026-09-05 確認）
 
 [S1]: https://sakana.ai/fugu-release/
 [S3]: https://www-cdn.anthropic.com/2f9323abbcc4abe219577539efe19a623c9ca2bd/Claude%20Fable%205%20%26%20Claude%20Mythos%205%20System%20Card.pdf
@@ -71,3 +74,4 @@
 [S17]: https://www.anthropic.com/news/claude-opus-4-8
 [S18]: https://www-cdn.anthropic.com/b514064af1408018e64b1ad24e7d5e75850b4ffd/Claude%20Opus%205%20System%20Card.pdf
 [S19]: https://deepmind.google/models/gemini/pro/
+[S21]: https://openai.com/index/gpt-6-astra/
