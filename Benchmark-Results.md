@@ -19,9 +19,9 @@
 | **DeepSeek-V4-Flash-0731（実測・2026-09-03 run）** | **61.56** | 本ページ |
 | GPT-5.5 | 59.4 | [S4] |
 | Fugu | 59.0 | [S1] |
+| **DeepSeek-V4-Flash-Vision-Exp（実測・2026-09-05 run）** | **55.13** | 本ページ |
 | Gemini 3.1 Pro | 54.2 | [S19] |
 | Gemma 4 31B | — | |
-| DeepSeek-V4-Flash-Vision-Exp | — | |
 | GLM-5.3 | — | |
 | Kimi K3 | — | |
 
@@ -29,13 +29,15 @@
 
 | run-id | 実行期間（JST） | resolved | スコア |
 | --- | --- | ---: | ---: |
+| `swe-bench-pro-full-8w-vision-exp-20260905-r1`（DeepSeek-V4-Flash-Vision-Exp） | 2026-09-05 00:39 〜 13:43 | 403/731 | **55.13** |
 | `swe-bench-pro-full-8w-20260903-r1`（DeepSeek-V4-Flash-0731） | 2026-09-03 10:20 〜 19:29 | 450/731 | **61.56** |
 | `swe-bench-pro-full-4w-20260826-r2`（kairyu-auto-max） | 2026-08-26 16:07 〜 2026-08-29 02:19 | 506/731 | **69.22** |
 | `swe-bench-pro-full-4w-20260823`（kairyu-auto-max） | 2026-08-23 16:33 〜 2026-08-25 08:48 | 454/731 | 62.11 |
 
-- 3 run とも公開テスト split 全 731 問のフル実行（`--limit` なし）、公式評価器 `scaleapi/SWE-bench_Pro-os` による採点、mini-swe-agent、1 試行です。
-- DeepSeek-V4-Flash-0731 run は 8 並列、kairyu-auto-max の 2 run は 4 並列です。
+- 4 run とも公開テスト split 全 731 問のフル実行（`--limit` なし）、公式評価器 `scaleapi/SWE-bench_Pro-os` による採点、mini-swe-agent、1 試行です。
+- DeepSeek-V4-Flash-0731 と DeepSeek-V4-Flash-Vision-Exp の run は 8 並列、kairyu-auto-max の 2 run は 4 並列です。
 - DeepSeek-V4-Flash-0731 run では 94 問が mini-swe-agent の `RepeatedFormatError` で終了し、いずれも未解決として公式評価に含まれています。
+- DeepSeek-V4-Flash-Vision-Exp run では 1 問が mini-swe-agent の `RepeatedFormatError`、1 問がタスクコンテナ起動（`docker run`）の exit 125 で終了し、いずれも未解決として公式評価に含まれています。
 - `swe-bench-pro-full-4w-20260826-r2` では 8 問で mini-swe-agent のタスクコンテナ起動（`docker run`）が exit 125 で失敗し、空パッチのまま未解決として集計されています（分母 731 に含む）。
 - 完全な成果物は `results/<run-id>/` に保全しています。
 
@@ -44,7 +46,7 @@
 - 他モデルの値は各提供元が独自の足場・試行回数で測定した公開値で、本ハーネス（mini-swe-agent、1 試行）と同条件ではありません。
 - Fable 5 の 80.0 はシステムカード（S3, Table 8.1.A）の値です。以前このページに載せていた 80.3 は Mythos 5 の値でした。
 - Qwen3.8-27B と Qwen3.8-Flash-Next は Qwen が Claude Code ハーネスで測定した値、Gemini 3.1 Pro は Public サブセットの公表値です。
-- DeepSeek-V4-Flash-0731 の 61.56 は本ページの実測値で、提供元の公表値ではありません。GLM-5.3・Kimi K3・DeepSeek-V4-Flash-Vision-Exp・Gemma 4 は SWE-bench Pro を公表していません（DeepSWE 等の別ベンチマークのみ）。
+- DeepSeek-V4-Flash-0731 の 61.56 と DeepSeek-V4-Flash-Vision-Exp の 55.13 は本ページの実測値で、提供元の公表値ではありません。GLM-5.3・Kimi K3・Gemma 4 は SWE-bench Pro を公表していません（DeepSWE 等の別ベンチマークのみ）。
 
 ## 出典
 
