@@ -1,6 +1,6 @@
 # SWE-bench Pro
 
-`kairyu-bench` による実測値を、他モデルの公開値と並べたものです。単位は `%`。`—` は対象評価の公表値が未確認で、0 点ではありません。実測値以外は[公開ベンチマーク比較](Model-Comparison) の SWE-Bench Pro 行と同一です。既存モデルは 2026-08-27 に一次ソース照合済み、GPT-6 Astra は 2026-09-05 に公式発表を確認しました。
+`kairyu-bench` による実測値を、他モデルの公開値と並べたものです。単位は `%`。`—` は対象評価の公表値が未確認で、0 点ではありません。実測値以外は本リポジトリの [`docs/model-comparison.md`](https://github.com/ytworks/kairyu-bench/blob/main/docs/model-comparison.md) の SWE-Bench Pro 行と同一です。既存モデルは 2026-08-27 に一次ソース照合済み、GPT-6 Astra は 2026-09-05 に公式発表を確認しました。
 
 | モデル | スコア | 出典 |
 | --- | ---: | --- |
@@ -48,7 +48,7 @@
 - Fable 5 の 80.0 はシステムカード（S3, Table 8.1.A）の値です。以前このページに載せていた 80.3 は Mythos 5 の値でした。
 - Qwen3.8-27B と Qwen3.8-Flash-Next は Qwen が Claude Code ハーネスで測定した値、Gemini 3.1 Pro は Public サブセットの公表値です。
 - DeepSeek-V4-Flash-0731 の 61.56 と DeepSeek-V4-Flash-Vision-Exp の 55.13 は本ページの実測値で、提供元の公表値ではありません。GLM-5.3・Kimi K3・Gemma 4 は SWE-bench Pro を公表していません（DeepSWE 等の別ベンチマークのみ）。
-- GPT-6 Astra の公式発表（S21）に SWE-bench Pro の公表値は見当たりません（2026-09-05 確認）。同発表の DeepSWE v1.1 **74.1%** は別の評価であり、SWE-bench Pro の値として代入していません。公表スコアと条件は [GPT-6 Astra の公表ベンチマーク](GPT-6-Astra-Benchmarks) を参照してください。
+- GPT-6 Astra の公式発表（S21）に SWE-bench Pro の公表値は見当たりません（2026-09-05 確認）。同発表の DeepSWE v1.1 **74.1%** は別の評価であり、SWE-bench Pro の値として代入していません。
 
 ## 出典
 
