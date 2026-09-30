@@ -1,10 +1,13 @@
 # SWE-bench Pro
 
-`kairyu-bench` による実測値を、他モデルの公開値と並べたものです。単位は `%`。`—` は対象評価の公表値が未確認で、0 点ではありません。実測値以外は本リポジトリの [`docs/model-comparison.md`](https://github.com/ytworks/kairyu-bench/blob/main/docs/model-comparison.md) の SWE-Bench Pro 行と同一です。既存モデルは 2026-08-27 に一次ソース照合済み、GPT-6 Astra は 2026-09-05 に公式発表を確認しました。
+`kairyu-bench` による実測値を、他モデルの公開値と並べたものです。単位は `%`。`—` は対象評価の公表値が未確認で、0 点ではありません。実測値以外は本リポジトリの [`docs/model-comparison.md`](https://github.com/ytworks/kairyu-bench/blob/main/docs/model-comparison.md) の SWE-Bench Pro 行と同一です。既存モデルは 2026-08-27 に一次ソース照合済み、GPT-6 Astra は 2026-09-05、2026年9月公開の Opus 5.5 などは 2026-09-30 に一次ソースを確認しました。
 
 | モデル | スコア | 出典 |
 | --- | ---: | --- |
 | **DeepSeek V4.1 Flash（実測・2026-09-11 run）** | **90.56** | 本ページ |
+| Claude Opus 5.5 | 89.9 | [S25] |
+| Claude Sonnet 5.5 | 81.3 | [S27] |
+| Claude Fable 5.1 | 81.2 | [S26] |
 | Claude Mythos 5 | 80.3 | [S3] |
 | Claude Fable 5 | 80.0 | [S3] |
 | Claude Opus 5 | 79.2 | [S18] |
@@ -23,6 +26,11 @@
 | **DeepSeek-V4-Flash-Vision-Exp（実測・2026-09-05 run）** | **55.13** | 本ページ |
 | Gemini 3.1 Pro | 54.2 | [S19] |
 | GPT-6 Astra | — | [S21] |
+| GPT-6.1 Sol | — | [S29] |
+| GPT-6 Sol | — | [S28] |
+| GPT-6 Luna | — | [S28] |
+| Grok 4.7 | — | [S30] |
+| Gemini 3.8 Flash | — | [S32] |
 | Gemma 4 31B | — | |
 | GLM-5.3 | — | |
 | Kimi K3 | — | |
@@ -52,6 +60,9 @@
 - Qwen3.8-27B と Qwen3.8-Flash-Next は Qwen が Claude Code ハーネスで測定した値、Gemini 3.1 Pro は Public サブセットの公表値です。
 - DeepSeek V4.1 Flash の 90.56、DeepSeek-V4-Flash-0731 の 61.56 と DeepSeek-V4-Flash-Vision-Exp の 55.13 は本ページの実測値で、提供元の公表値ではありません。GLM-5.3・Kimi K3・Gemma 4 は SWE-bench Pro を公表していません（DeepSWE 等の別ベンチマークのみ）。
 - GPT-6 Astra の公式発表（S21）に SWE-bench Pro の公表値は見当たりません（2026-09-05 確認）。同発表の DeepSWE v1.1 **74.1%** は別の評価であり、SWE-bench Pro の値として代入していません。
+- Opus 5.5（89.9）、Sonnet 5.5（81.3）、Fable 5.1（81.2）は各システムカードの Table 8.1.A の値で、adaptive thinking・max effort・5 試行平均です（S25–S27）。DeepSeek V4.1 Flash の実測 90.56（1 試行、mini-swe-agent）とは条件が異なるため、順位を断定しません。
+- Claude Mythos 5.1 は SWE-bench Pro の単独値が公表されていないため、表に含めていません（S26 は Fable 5.1 / Mythos 5.1 の統合列で、SWE-bench Pro は Fable 5.1 の値）。
+- GPT-6.1 Sol・GPT-6 Sol・GPT-6 Luna（S28, S29）、Grok 4.7（S30）、Gemini 3.8 Flash（S32）の公式発表・モデルカードに SWE-bench Pro の公表値はありません（2026-09-30 確認）。各発表の DeepSWE v1.1 の値は別の評価のため代入していません。DeepSeek-V4.1-Flash のモデルカード（S31）にも SWE-bench Pro の公表値はなく、表の値は本ページの実測です。
 
 ## 出典
 
@@ -66,6 +77,14 @@
 - **S18** — [Claude Opus 5 System Card](https://www-cdn.anthropic.com/b514064af1408018e64b1ad24e7d5e75850b4ffd/Claude%20Opus%205%20System%20Card.pdf), Anthropic, 2026-07-24
 - **S19** — [Gemini 3.1 Pro model page](https://deepmind.google/models/gemini/pro/), Google DeepMind
 - **S21** — [GPT-6 Astra: A new generation of intelligence](https://openai.com/index/gpt-6-astra/), OpenAI（2026-09-05 確認）
+- **S25** — [Claude Opus 5.5 System Card](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf), Anthropic, 2026-09-22（Table 8.1.A p.174。2026-09-30 確認）
+- **S26** — [Claude Fable 5.1 & Claude Mythos 5.1 System Card](https://www-cdn.anthropic.com/0339e6a7c5c7b87f5c07798616dc32c215d14235/Claude%20Fable%205.1%20%26%20Claude%20Mythos%205.1%20System%20Card.pdf), Anthropic, 2026-09-01（Table 8.1.A p.167。2026-09-30 確認）
+- **S27** — [Claude Sonnet 5.5 System Card](https://www-cdn.anthropic.com/870c8f525702625d2c62fc6dd04c857e3250bec1/Claude%20Sonnet%205.5%20System%20Card.pdf), Anthropic, 2026-09-28（Table 8.1.A p.109。2026-09-30 確認）
+- **S28** — [Introducing GPT-6 Sol and Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/), OpenAI, 2026-09-22（2026-09-30 確認）
+- **S29** — [Introducing GPT-6.1 Sol](https://openai.com/index/introducing-gpt-6-1-sol/), OpenAI, 2026-09-29（2026-09-30 確認）
+- **S30** — [Introducing Grok 4.7](https://x.ai/news/grok-4-7), SpaceXAI, 2026-09-21（2026-09-30 確認）
+- **S31** — [DeepSeek-V4.1-Flash model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash), DeepSeek, 2026-09-10（2026-09-30 確認）
+- **S32** — [Gemini 3.8 Flash model card](https://deepmind.google/models/model-cards/gemini-3-8-flash/), Google DeepMind, 2026-09-02（2026-09-30 確認）
 
 [S1]: https://sakana.ai/fugu-release/
 [S3]: https://www-cdn.anthropic.com/2f9323abbcc4abe219577539efe19a623c9ca2bd/Claude%20Fable%205%20%26%20Claude%20Mythos%205%20System%20Card.pdf
@@ -78,3 +97,11 @@
 [S18]: https://www-cdn.anthropic.com/b514064af1408018e64b1ad24e7d5e75850b4ffd/Claude%20Opus%205%20System%20Card.pdf
 [S19]: https://deepmind.google/models/gemini/pro/
 [S21]: https://openai.com/index/gpt-6-astra/
+[S25]: https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf
+[S26]: https://www-cdn.anthropic.com/0339e6a7c5c7b87f5c07798616dc32c215d14235/Claude%20Fable%205.1%20%26%20Claude%20Mythos%205.1%20System%20Card.pdf
+[S27]: https://www-cdn.anthropic.com/870c8f525702625d2c62fc6dd04c857e3250bec1/Claude%20Sonnet%205.5%20System%20Card.pdf
+[S28]: https://openai.com/index/introducing-gpt-6-sol-and-luna/
+[S29]: https://openai.com/index/introducing-gpt-6-1-sol/
+[S30]: https://x.ai/news/grok-4-7
+[S31]: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash
+[S32]: https://deepmind.google/models/model-cards/gemini-3-8-flash/

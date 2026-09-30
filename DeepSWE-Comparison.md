@@ -1,6 +1,6 @@
 # DeepSWE：DeepSeek V4.1 Flashと他モデルの比較
 
-更新日: 2026-09-13
+更新日: 2026-10-01（他モデルの公開値を2026-09-30に再確認）
 
 DeepSeek V4.1 FlashのDeepSWE v1.1実測結果は **pass@1 59.29%（67/113問）**。8並列・1周で全113問の公式評価を完了した。
 
@@ -20,7 +20,7 @@ DeepSeek V4.1 FlashのDeepSWE v1.1実測結果は **pass@1 59.29%（67/113問）
 
 ## 他モデルの公開値との比較
 
-公開値は実行レポートに保存された **2026-09-10取得のスナップショット**。出典：[DeepSWE公式リーダーボードJSON](https://deepswe.datacurve.ai/artifacts/v1.1/leaderboard-live.json)。最新値を再取得した表ではない。
+公開値は実行レポートに保存された **2026-09-10取得のスナップショット**。出典：[DeepSWE公式リーダーボードJSON](https://deepswe.datacurve.ai/artifacts/v1.1/leaderboard-live.json)。2026-09-30に再取得したJSONは `generated_at` が `2026-09-22T06:27:15.860279+00:00` に更新されていたが、70設定の採点値（モデル・推論設定・正解数・採点試行数・pass@1・pass@4・CI）はスナップショットと一致し、Opus 5.5など9月公開の新モデルはまだ掲載されていなかった。新モデルの提供元による自己報告値は、下の[別表](#提供元の自己報告値公式リーダーボード外)に分けて記載する。
 
 今回の実測は113問×1回。公開値はDeepSWE v1.1 / Pier / mini-swe-agent / Modalでの複数試行集計で、採点試行数が設定ごとに異なる。推論設定、ソース・エージェントの厳密なリビジョン、コンテナイメージの同一性も未確認のため、同条件の順位や優劣を断定しない。公開値の応答回数・output tokensは今回の比較資料にはないため掲載していない。
 
@@ -99,6 +99,23 @@ DeepSeek V4.1 FlashのDeepSWE v1.1実測結果は **pass@1 59.29%（67/113問）
 | gemini-3-1-pro-preview | high | 11.73 | 53/452 | 公開参考値 |
 | gpt-5-6-luna | medium | 11.28 | 51/452 | 公開参考値 |
 | gpt-5-6-luna | low | 1.55 | 7/452 | 公開参考値 |
+
+### 提供元の自己報告値（公式リーダーボード外）
+
+2026年9月公開モデルについて、各提供元が発表資料で報告したDeepSWE v1.1の値（2026-09-30確認）。公式リーダーボードの集計ではなく、試行数・ハーネス・採点試行数が上表と異なるため、上表の順位には混ぜていない。
+
+| モデル | 推論設定 | pass@1 (%) | 条件 | 出典 |
+|---|---|---:|---|---|
+| GPT-6.1 Sol | high | 75.2 | 発表ページの図のデータ値。low 64.4 / medium 73.0 / xhigh 71.9 / max 71.9 | [Introducing GPT-6.1 Sol](https://openai.com/index/introducing-gpt-6-1-sol/)（2026-09-29） |
+| Claude Opus 5.5 | max | 74.2 | adaptive thinking、5試行平均。ハーネス・採点数は記載なし | [システムカード](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf) §8.3（2026-09-22） |
+| DeepSeek-V4.1-Flash | reasoning_effort=100 | 74.2 | mini-SWE harness、各問題8サンプル、temperature=1.0、top_p=0.95、1Mコンテキスト。scaffold別では65.5〜74.2 | [モデルカード](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)（2026-09-10） |
+| Claude Sonnet 5.5 | max | 71.0 | adaptive thinking、5試行平均。ハーネス・採点数は記載なし | [システムカード](https://www-cdn.anthropic.com/870c8f525702625d2c62fc6dd04c857e3250bec1/Claude%20Sonnet%205.5%20System%20Card.pdf) §8.3（2026-09-28） |
+| Grok 4.7 | high | 71.0 | 試行数・採点数は記載なし | [Introducing Grok 4.7](https://x.ai/news/grok-4-7)（2026-09-21） |
+| GPT-6 Sol | max | 68.8 | 試行数・採点数は記載なし | [Introducing GPT-6 Sol and Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/)（2026-09-22） |
+| Claude Fable 5.1 | max | 67.4 | 5試行平均。隠しテストが単一の参照解に依存し、より厳密な実装が失敗した例があると注記 | [システムカード](https://www-cdn.anthropic.com/0339e6a7c5c7b87f5c07798616dc32c215d14235/Claude%20Fable%205.1%20%26%20Claude%20Mythos%205.1%20System%20Card.pdf) §8.3（2026-09-01） |
+| GPT-6 Luna | max | 66.6 | 試行数・採点数は記載なし | [Introducing GPT-6 Sol and Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/)（2026-09-22） |
+
+DeepSeek-V4.1-Flashの提供元報告74.2と今回の実測59.29は、推論設定（提供元はreasoning_effort=100、今回はAPI既定で明示指定なし）、試行数（8サンプル／1回）、実行環境が異なる。差の原因は切り分けていない。
 
 ## 問題別の応答回数・output tokens・失敗内容
 
