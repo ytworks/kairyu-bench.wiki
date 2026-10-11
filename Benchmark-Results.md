@@ -1,6 +1,6 @@
 # SWE-bench Pro
 
-`kairyu-bench` による実測値を、他モデルの公開値と並べたものです。単位は `%`。`—` は対象評価の公表値が未確認で、0 点ではありません。実測値以外は本リポジトリの [`docs/model-comparison.md`](https://github.com/ytworks/kairyu-bench/blob/main/docs/model-comparison.md) の SWE-Bench Pro 行と同一です。既存モデルは 2026-08-27 に一次ソース照合済み、GPT-6 Astra は 2026-09-05、2026年9月公開の Opus 5.5 などは 2026-09-30 に一次ソースを確認しました。
+`kairyu-bench` による実測値を、他モデルの公開値と並べたものです。単位は `%`。`—` は対象評価の公表値が未確認で、0 点ではありません。実測値以外は本リポジトリの [`docs/model-comparison.md`](https://github.com/ytworks/kairyu-bench/blob/main/docs/model-comparison.md) の SWE-Bench Pro 行と同一です。既存モデルは 2026-08-27 に一次ソース照合済み、GPT-6 Astra は 2026-09-05、2026年9月公開の Opus 5.5 などは 2026-09-30 に一次ソースを確認しました。2026-10-11 に Hy4 preview・Atria-Dawn-Preview・Gemini 3.6 Flash・Gemini 3.5 Flash の値と、Claude Haiku 5.5 の行を追加しました。
 
 | モデル | スコア | 出典 |
 | --- | ---: | --- |
@@ -15,16 +15,21 @@
 | **kairyu-auto-max（実測・2026-08-26 run）** | **69.22** | 本ページ |
 | Claude Opus 4.8 | 69.2 | [S17] |
 | Qwen3.8 MAX | 67.7 | [S6] |
+| Hy4 preview | 65.7 | [S35] |
 | GPT-5.6 Sol | 64.6 | [S4] |
 | Qwen3.8-Flash-Next | 62.5 | [S14] |
 | kairyu-auto-max（実測・2026-08-23 run） | 62.11 | 本ページ |
 | GLM-5.2 | 62.1 | [S7] |
 | Qwen3.8-27B | 61.7 | [S16] |
 | **DeepSeek-V4-Flash-0731（実測・2026-09-03 run）** | **61.56** | 本ページ |
+| Atria-Dawn-Preview | 59.6 | [S34] |
 | GPT-5.5 | 59.4 | [S4] |
 | Fugu | 59.0 | [S1] |
+| Gemini 3.6 Flash | 58.7 | [S37] |
 | **DeepSeek-V4-Flash-Vision-Exp（実測・2026-09-05 run）** | **55.13** | 本ページ |
 | Gemini 3.1 Pro | 54.2 | [S19] |
+| Gemini 3.5 Flash | 53.9 | [S38] |
+| Claude Haiku 5.5 | — | [S33] |
 | GPT-6 Astra | — | [S21] |
 | GPT-6.1 Sol | — | [S29] |
 | GPT-6 Sol | — | [S28] |
@@ -64,9 +69,16 @@
 - Claude Mythos 5.1 は SWE-bench Pro の単独値が公表されていないため、表に含めていません（S26 は Fable 5.1 / Mythos 5.1 の統合列で、SWE-bench Pro は Fable 5.1 の値）。
 - GPT-6.1 Sol・GPT-6 Sol・GPT-6 Luna（S28, S29）、Grok 4.7（S30）、Gemini 3.8 Flash（S32）の公式発表・モデルカードに SWE-bench Pro の公表値はありません（2026-09-30 確認）。各発表の DeepSWE v1.1 の値は別の評価のため代入していません。DeepSeek-V4.1-Flash のモデルカード（S31）にも SWE-bench Pro の公表値はなく、表の値は本ページの実測です。
 
+- 2026-10-11 追加分の条件:
+  - Hy4 preview の 65.7 は swe-agent scaffold・最高 reasoning 設定（S35）。
+  - Atria-Dawn-Preview の 59.6 は OpenHands v1.23.0・ネットワーク無効・4.5 時間・250 ステップ（S34）。両者とも subset の明記はありません。
+  - Gemini 3.6 Flash の 58.7 と 3.5 Flash の 53.9 は Public サブセットで、社内版 Antigravity ハーネスによる Google の自己計測です（3.5 Flash は 5 回平均）。3.5 Flash の値は 3.6 Flash の評価 PDF では 55.1 と再掲されており、資料間で一致しません（S37, S38）。
+- Claude Haiku 5.5（2026-10-07）の発表ページに SWE-bench Pro の値はありません。システムカードには到達できず、未確認です（S33）。Gemini 4 Argon・Muse Spark 1.3・MiMo-V2.6・Mistral Large 4 Preview は、一次資料に SWE-bench Pro の値がないか、一次資料に到達できなかったため掲載していません。
+- 2026-09-22 に SWE-Bench Pro V2（642 問、HARD-51 subset）が公開され、Hugging Face の既定 config が V2 になりました（S42）。本ページの実測と公開値はすべて v1（public 731 問）で、V2 の値とは比較できません。本ハーネスは dataset revision を v1 に固定しているため、今後の実行も 731 問です。
+
 ## 出典
 
-- **S1** — [Fugu release](https://sakana.ai/fugu-release/), Sakana AI, 2026-07-23
+- **S1** — [Fugu release](https://sakana.ai/fugu-release/), Sakana AI, 2026-06-22
 - **S3** — [Claude Fable 5 & Claude Mythos 5 System Card](https://www-cdn.anthropic.com/2f9323abbcc4abe219577539efe19a623c9ca2bd/Claude%20Fable%205%20%26%20Claude%20Mythos%205%20System%20Card.pdf), Anthropic, 2026-06-09
 - **S4** — [Introducing GPT-5.6](https://openai.com/index/gpt-5-6/), OpenAI, 2026-07-09
 - **S6** — [Qwen3.8 launch benchmark table](https://qwen.ai/blog?id=qwen3.8), Qwen, 2026-08-03
@@ -85,6 +97,12 @@
 - **S30** — [Introducing Grok 4.7](https://x.ai/news/grok-4-7), SpaceXAI, 2026-09-21（2026-09-30 確認）
 - **S31** — [DeepSeek-V4.1-Flash model card](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash), DeepSeek, 2026-09-10（2026-09-30 確認）
 - **S32** — [Gemini 3.8 Flash model card](https://deepmind.google/models/model-cards/gemini-3-8-flash/), Google DeepMind, 2026-09-02（2026-09-30 確認）
+- **S33** — [Claude Haiku 5.5](https://www.anthropic.com/claude-haiku-5-5), Anthropic, 2026-10-07（2026-10-11 確認）
+- **S34** — [Atria-Dawn-Preview](https://github.com/atria-asi/Atria-Dawn-Preview), Shanghai AI Laboratory（README の評価表。2026-10-11 確認）
+- **S35** — [Hy4 preview](https://github.com/Tencent-Hunyuan/Hy4-preview), Tencent Hunyuan, 2026-08-28（`assets/benchmark-appendix.jpg`。2026-10-11 確認）
+- **S37** — [Gemini 3.6 Flash Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_3-6_flash_model_evaluation.pdf), Google DeepMind, 2026-07（2026-10-11 確認）
+- **S38** — [Gemini 3.5 Flash Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_3-5_flash_model_evaluation.pdf), Google DeepMind, 2026-05（2026-10-11 確認）
+- **S42** — [SWE-Bench Pro README](https://github.com/scaleapi/SWE-bench_Pro-os), Scale AI（2026-09-22 の V2 公開告知。2026-10-11 確認）
 
 [S1]: https://sakana.ai/fugu-release/
 [S3]: https://www-cdn.anthropic.com/2f9323abbcc4abe219577539efe19a623c9ca2bd/Claude%20Fable%205%20%26%20Claude%20Mythos%205%20System%20Card.pdf
@@ -105,3 +123,9 @@
 [S30]: https://x.ai/news/grok-4-7
 [S31]: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash
 [S32]: https://deepmind.google/models/model-cards/gemini-3-8-flash/
+[S33]: https://www.anthropic.com/claude-haiku-5-5
+[S34]: https://github.com/atria-asi/Atria-Dawn-Preview
+[S35]: https://github.com/Tencent-Hunyuan/Hy4-preview
+[S37]: https://storage.googleapis.com/deepmind-media/gemini/gemini_3-6_flash_model_evaluation.pdf
+[S38]: https://storage.googleapis.com/deepmind-media/gemini/gemini_3-5_flash_model_evaluation.pdf
+[S42]: https://github.com/scaleapi/SWE-bench_Pro-os

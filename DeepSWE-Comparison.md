@@ -1,6 +1,6 @@
 # DeepSWE：DeepSeek V4.1 Flashと他モデルの比較
 
-更新日: 2026-10-01（他モデルの公開値を2026-09-30に再確認）
+更新日: 2026-10-11（他モデルの公開値は2026-09-30に公式JSONで再確認。2026-10-11は公式JSONに到達できず、第三者の写しで照合）
 
 DeepSeek V4.1 FlashのDeepSWE v1.1実測結果は **pass@1 59.29%（67/113問）**。8並列・1周で全113問の公式評価を完了した。
 
@@ -20,7 +20,7 @@ DeepSeek V4.1 FlashのDeepSWE v1.1実測結果は **pass@1 59.29%（67/113問）
 
 ## 他モデルの公開値との比較
 
-公開値は実行レポートに保存された **2026-09-10取得のスナップショット**。出典：[DeepSWE公式リーダーボードJSON](https://deepswe.datacurve.ai/artifacts/v1.1/leaderboard-live.json)。2026-09-30に再取得したJSONは `generated_at` が `2026-09-22T06:27:15.860279+00:00` に更新されていたが、70設定の採点値（モデル・推論設定・正解数・採点試行数・pass@1・pass@4・CI）はスナップショットと一致し、Opus 5.5など9月公開の新モデルはまだ掲載されていなかった。新モデルの提供元による自己報告値は、下の[別表](#提供元の自己報告値公式リーダーボード外)に分けて記載する。
+公開値は実行レポートに保存された **2026-09-10取得のスナップショット**。出典：[DeepSWE公式リーダーボードJSON](https://deepswe.datacurve.ai/artifacts/v1.1/leaderboard-live.json)。2026-09-30に再取得したJSONは `generated_at` が `2026-09-22T06:27:15.860279+00:00` に更新されていたが、70設定の採点値（モデル・推論設定・正解数・採点試行数・pass@1・pass@4・CI）はスナップショットと一致し、Opus 5.5など9月公開の新モデルはまだ掲載されていなかった。2026-10-11は公式JSONに到達できなかった。代わりに、第三者が公式JSONを日次で取得している[lprhodes/deepswe-tracker](https://github.com/lprhodes/deepswe-tracker)の写し（2026-10-09取得）を照合した。70設定の採点値はスナップショットと一致し、新しいモデルの掲載もなかった（`generated_at` は2026-09-22のまま）。新モデルの提供元による自己報告値は、下の[別表](#提供元の自己報告値公式リーダーボード外)に分けて記載する。
 
 今回の実測は113問×1回。公開値はDeepSWE v1.1 / Pier / mini-swe-agent / Modalでの複数試行集計で、採点試行数が設定ごとに異なる。推論設定、ソース・エージェントの厳密なリビジョン、コンテナイメージの同一性も未確認のため、同条件の順位や優劣を断定しない。公開値の応答回数・output tokensは今回の比較資料にはないため掲載していない。
 
@@ -102,20 +102,32 @@ DeepSeek V4.1 FlashのDeepSWE v1.1実測結果は **pass@1 59.29%（67/113問）
 
 ### 提供元の自己報告値（公式リーダーボード外）
 
-2026年9月公開モデルについて、各提供元が発表資料で報告したDeepSWE v1.1の値（2026-09-30確認）。公式リーダーボードの集計ではなく、試行数・ハーネス・採点試行数が上表と異なるため、上表の順位には混ぜていない。
+各提供元が発表資料で報告したDeepSWE v1.1の値（2026年9月公開モデルの8行は2026-09-30確認、Gemini 4 Argonなど5行は2026-10-11確認）。公式リーダーボードの集計ではなく、試行数・ハーネス・採点試行数が上表と異なるため、上表の順位には混ぜていない。
 
 | モデル | 推論設定 | pass@1 (%) | 条件 | 出典 |
 |---|---|---:|---|---|
+| Gemini 4 Argon | 最高のthinking設定 | 77.9 | Googleによる自己計測、mini-swe agentハーネス。反復数・採点数・CIは記載なし | [Gemini 4 Argon Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_model_evaluation.pdf)（2026-09-30） |
 | GPT-6.1 Sol | high | 75.2 | 発表ページの図のデータ値。low 64.4 / medium 73.0 / xhigh 71.9 / max 71.9 | [Introducing GPT-6.1 Sol](https://openai.com/index/introducing-gpt-6-1-sol/)（2026-09-29） |
 | Claude Opus 5.5 | max | 74.2 | adaptive thinking、5試行平均。ハーネス・採点数は記載なし | [システムカード](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf) §8.3（2026-09-22） |
 | DeepSeek-V4.1-Flash | reasoning_effort=100 | 74.2 | mini-SWE harness、各問題8サンプル、temperature=1.0、top_p=0.95、1Mコンテキスト。scaffold別では65.5〜74.2 | [モデルカード](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)（2026-09-10） |
+| Gemini 3.8 Flash | high | 73.7 | Googleによる自己計測、mini-swe agent。公式リーダーボードではhighが73.83 | [Gemini 3.8 Flash Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_3-8_flash_model_evaluation.pdf)（2026-09-02） |
 | Claude Sonnet 5.5 | max | 71.0 | adaptive thinking、5試行平均。ハーネス・採点数は記載なし | [システムカード](https://www-cdn.anthropic.com/870c8f525702625d2c62fc6dd04c857e3250bec1/Claude%20Sonnet%205.5%20System%20Card.pdf) §8.3（2026-09-28） |
 | Grok 4.7 | high | 71.0 | 試行数・採点数は記載なし | [Introducing Grok 4.7](https://x.ai/news/grok-4-7)（2026-09-21） |
 | GPT-6 Sol | max | 68.8 | 試行数・採点数は記載なし | [Introducing GPT-6 Sol and Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/)（2026-09-22） |
+| Kimi K3 | — | 67.5 | Kimi Codeハーネス。同じ脚注は、公式リーダーボード上のmini-SWE-agentでの値を67.3としている（現行の公式値はmaxで68.51） | [Kimi K3 README](https://github.com/MoonshotAI/Kimi-K3) |
 | Claude Fable 5.1 | max | 67.4 | 5試行平均。隠しテストが単一の参照解に依存し、より厳密な実装が失敗した例があると注記 | [システムカード](https://www-cdn.anthropic.com/0339e6a7c5c7b87f5c07798616dc32c215d14235/Claude%20Fable%205.1%20%26%20Claude%20Mythos%205.1%20System%20Card.pdf) §8.3（2026-09-01） |
 | GPT-6 Luna | max | 66.6 | 試行数・採点数は記載なし | [Introducing GPT-6 Sol and Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/)（2026-09-22） |
+| Gemini 3.7 Flash | high | 65.3 | Googleによる自己計測、mini swe agent、LiteLLM 1.96。公式リーダーボードの最高値はmediumの65.49 | [Gemini 3.7 Flash Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_model_evaluation.pdf)（2026-08） |
+| GLM-5.3 Flash | — | 63.4 | Z.aiの評価図の値。モデルカードの脚注ではmini-swe-agent、temperature=0.95、top_p=1.0、6h、400K（脚注は第三者の写しでのみ確認）。公式リーダーボードではmaxが63.39 | [GLM-5.3-Flash評価図](https://github.com/zai-org/GLM-5/blob/main/resources/bench_53.png) |
 
 DeepSeek-V4.1-Flashの提供元報告74.2と今回の実測59.29は、推論設定（提供元はreasoning_effort=100、今回はAPI既定で明示指定なし）、試行数（8サンプル／1回）、実行環境が異なる。差の原因は切り分けていない。
+
+## 採点に関する既知の報告（2026-10-11確認）
+
+DeepSWEの公式リポジトリには、v1.1の採点に関する未解決の報告が2件ある。2026-10-11時点でDatacurveの回答はなく、公式リーダーボードの値への影響は確定していない。今回のローカル実測も同じtask定義（commit `0b9fabb`）とverifierを使うため、同じ影響を受け得る。
+
+- [#105](https://github.com/datacurve-ai/deep-swe/issues/105)（2026-10-02）: パッチがテスト基盤（例: `tests/conftest.py`）を書き換えると、機能を実装しなくてもreward 1になる事例を26件報告している。例示されたタスク `adaptix-name-mapping-aliases` は、今回の実測では不正解（f2pテスト失敗）だった。
+- [#107](https://github.com/datacurve-ai/deep-swe/issues/107)（2026-10-05）: vitestのworkerがクラッシュすると全テスト合格と採点される不具合。`claude-code-by-agents-recursive-delegation` では、公開出力のある合格134件のうち95件が該当し、うち47件以上は実際には不合格と推定されている。報告者は、他の20タスクも同じvitest採点だとしている。このタスクは今回の実測では不正解（f2pテスト失敗）で、偽の合格にはなっていない。他のvitestタスクは未確認。
 
 ## 問題別の応答回数・output tokens・失敗内容
 
