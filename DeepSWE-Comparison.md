@@ -4,7 +4,7 @@
 
 ## 概要
 
-DeepSWE v1.1の全113問を、次の4つの構成で1周ずつ実測した。条件は[実行条件](#実行条件)、正解数と他モデルとの比較は[結果](#結果)、APIコール数・トークン数・時間は[APIコール数・トークン数・時間](#apiコール数トークン数時間)にまとめた。
+DeepSWE v1.1の全113問を、次の4つの構成で1周ずつ実測した。他モデルとの比較（正解率と、1問あたりの手数・トークン数・時間）は[他モデルとの比較](#他モデルとの比較公式リーダーボード)、ローカル実測の条件・結果・内訳はその後の節にまとめた。
 
 | 構成（このページでの略称） | モデル | 推論の経路 | 推論設定 | 正解 / 113 | pass@1 |
 |---|---|---|---|---:|---:|
@@ -13,7 +13,132 @@ DeepSWE v1.1の全113問を、次の4つの構成で1周ずつ実測した。条
 | DeepSeek 6GPU | DeepSeek V4.1 Flash | Kairyu経由（会話をそのまま渡す） | max | 85 | 75.22% |
 | GLM 6GPU | GLM-5.3-Flash | Kairyu経由（会話をそのまま渡す） | max | 72 | 63.72% |
 
-## 実行条件
+## 他モデルとの比較（公式リーダーボード）
+
+公開値は実行レポートに保存された **2026-09-10取得のスナップショット**。出典：[DeepSWE公式リーダーボードJSON](https://deepswe.datacurve.ai/artifacts/v1.1/leaderboard-live.json)。2026-09-30に再取得したJSONは `generated_at` が `2026-09-22T06:27:15.860279+00:00` に更新されていたが、70設定の採点値（モデル・推論設定・正解数・採点試行数・pass@1・pass@4・CI）はスナップショットと一致し、Opus 5.5など9月公開の新モデルはまだ掲載されていなかった。2026-10-11は公式JSONに到達できなかった。代わりに、第三者が公式JSONを日次で取得している[lprhodes/deepswe-tracker](https://github.com/lprhodes/deepswe-tracker)の写し（2026-10-09取得）を照合した。70設定の採点値はスナップショットと一致し、新しいモデルの掲載もなかった（`generated_at` は2026-09-22のまま）。新モデルの提供元による自己報告値は、下の[別表](#提供元の自己報告値公式リーダーボード外)に分けて記載する。
+
+ローカル実測は各構成113問×1回。公開値はDeepSWE v1.1 / Pier / mini-swe-agent / Modalでの複数試行集計で、採点試行数が設定ごとに異なる。推論設定、ソース・エージェントの厳密なリビジョン、コンテナイメージの同一性も未確認のため、同条件の順位や優劣を断定しない。公開値の手数・トークン数・時間も、同じ公式JSONから引用した。
+
+全公開設定を保持し、スコア順に表示する。ローカル実測（4構成）を太字で示す。
+
+### 正解率・手数・トークン数・時間（1問あたり）
+
+| モデル | 推論設定 | pass@1 (%) | 正解 / 採点試行 | 手数（平均） | 入力トークン（平均） | 出力トークン（平均） | 時間（平均） | 区分 |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| **DeepSeek 6GPU（DeepSeek V4.1 Flash、Kairyu経由）** | max（APIに届いていることをrelayで確認） | 75.22 | 85/113 | 194.5 | 38,624,237 | 214,371 | 3,561秒 | **ローカル実測（Kairyu経由）** |
+| gpt-6-astra | xhigh | 74.12 | 335/452 | 28.8 | 1,456,927 | 29,557 | 1,132秒 | 公開参考値 |
+| gemini-3-8-flash | high | 73.83 | 330/447 | 166.3 | 21,734,449 | 143,243 | 687秒 | 公開参考値 |
+| claude-opus-5 | max | 73.65 | 327/444 | 99.0 | 15,025,834 | 117,566 | 1,912秒 | 公開参考値 |
+| gpt-6-astra | high | 73.23 | 331/452 | 27.4 | 1,283,271 | 26,506 | 1,039秒 | 公開参考値 |
+| gpt-6-astra | max | 73.23 | 331/452 | 28.5 | 2,183,034 | 61,149 | 1,983秒 | 公開参考値 |
+| claude-opus-5 | xhigh | 73.15 | 327/447 | 88.7 | 11,292,729 | 91,672 | 1,560秒 | 公開参考値 |
+| claude-opus-5 | high | 72.83 | 327/449 | 72.9 | 7,233,879 | 64,207 | 1,164秒 | 公開参考値 |
+| gpt-6-astra | medium | 72.79 | 329/452 | 26.0 | 1,008,238 | 20,362 | 884秒 | 公開参考値 |
+| gpt-5-6-sol | max | 72.67 | 327/450 | 61.3 | 7,907,652 | 60,014 | 1,129秒 | 公開参考値 |
+| gemini-3-8-flash | medium | 71.02 | 321/452 | 147.3 | 16,863,940 | 124,684 | 827秒 | 公開参考値 |
+| gpt-5-6-sol | xhigh | 70.73 | 319/451 | 44.0 | 4,259,318 | 40,745 | 801秒 | 公開参考値 |
+| claude-fable-5 | xhigh | 69.91 | 316/452 | 68.4 | 7,329,161 | 80,352 | 1,412秒 | 公開参考値 |
+| claude-fable-5 | max | 69.72 | 304/436 | 88.4 | 12,638,832 | 118,593 | 2,092秒 | 公開参考値 |
+| gpt-5-6-terra | max | 69.62 | 314/451 | 75.9 | 9,230,561 | 71,939 | 1,017秒 | 公開参考値 |
+| gpt-5-6-sol | high | 69.40 | 313/451 | 36.9 | 2,713,572 | 28,450 | 594秒 | 公開参考値 |
+| glm-5-3 | max | 68.96 | 311/451 | 124.5 | 13,272,344 | 80,436 | 2,116秒 | 公開参考値 |
+| claude-opus-5 | medium | 68.90 | 308/447 | 52.3 | 3,579,815 | 36,982 | 759秒 | 公開参考値 |
+| claude-fable-5 | high | 68.60 | 295/430 | 58.7 | 4,833,178 | 57,287 | 1,062秒 | 公開参考値 |
+| kimi-k3 | max | 68.51 | 309/451 | 97.6 | 9,695,436 | 81,500 | 4,541秒 | 公開参考値 |
+| grok-4-6 | medium | 67.48 | 305/452 | 70.3 | 5,725,195 | 49,764 | 896秒 | 公開参考値 |
+| gpt-5-6-luna | max | 67.19 | 301/448 | 101.7 | 15,443,718 | 73,400 | 1,123秒 | 公開参考値 |
+| gpt-5-5 | xhigh | 67.04 | 303/452 | 82.0 | 8,372,928 | 46,295 | 1,806秒 | 公開参考値 |
+| gpt-6-astra | low | 67.04 | 303/452 | 19.5 | 494,507 | 10,580 | 613秒 | 公開参考値 |
+| grok-4-6 | xhigh | 66.74 | 301/451 | 87.2 | 9,344,022 | 71,404 | 1,272秒 | 公開参考値 |
+| gemini-3-7-flash | medium | 65.49 | 296/452 | 117.4 | 15,332,066 | 93,991 | 1,240秒 | 公開参考値 |
+| claude-fable-5 | medium | 65.37 | 285/436 | 48.4 | 2,942,252 | 40,201 | 811秒 | 公開参考値 |
+| gemini-3-7-flash | high | 65.27 | 295/452 | 124.5 | 16,999,853 | 107,248 | 1,245秒 | 公開参考値 |
+| grok-4-6 | high | 65.19 | 294/451 | 79.0 | 7,348,488 | 61,161 | 1,084秒 | 公開参考値 |
+| gpt-5-5 | high | 64.38 | 291/452 | 61.9 | 4,617,782 | 31,159 | 2,048秒 | 公開参考値 |
+| **GLM 6GPU（GLM-5.3-Flash、Kairyu経由）** | max（APIに届いていることをrelayで確認） | 63.72 | 72/113 | 136.2 | 15,425,675 | 83,136 | 2,603秒 | **ローカル実測（Kairyu経由）** |
+| glm-5-3-flash | max | 63.39 | 284/448 | 122.9 | 12,387,025 | 72,830 | 1,538秒 | 公開参考値 |
+| deepseek-v4-pro | max | 62.83 | 284/452 | 154.7 | 24,191,606 | 105,999 | 2,213秒 | 公開参考値 |
+| gpt-5-6-sol | medium | 61.06 | 276/452 | 30.9 | 1,505,794 | 18,425 | 423秒 | 公開参考値 |
+| gpt-5-6-terra | xhigh | 60.18 | 272/452 | 43.1 | 3,246,355 | 39,617 | 584秒 | 公開参考値 |
+| claude-fable-5 | low | 59.58 | 258/433 | 37.8 | 1,691,250 | 25,243 | 635秒 | 公開参考値 |
+| **DeepSeek直接（DeepSeek V4.1 Flash）** | API既定（明示指定なし） | 59.29 | 67/113 | 113.7 | 13,011,046 | 571,719 | 5,406秒 | **ローカル実測** |
+| **verified-tool（DeepSeek V4.1 Flash + Quyet-1.0-Large、Kairyu経由）** | エージェントは指定なし（DeepSeekの各段階はhigh） | 59.29 | 67/113 | 23.6 | 1,746,524※1 | 142,093※2 | 5,961秒 | **ローカル実測（Kairyu経由）** |
+| claude-opus-4-8 | max | 58.97 | 253/429 | 120.0 | 17,047,939 | 135,032 | 3,493秒 | 公開参考値 |
+| claude-opus-5 | low | 58.13 | 261/449 | 35.6 | 1,564,288 | 19,884 | 469秒 | 公開参考値 |
+| qwen3-8-max | xhigh | 57.46 | 258/449 | 111.3 | 12,996,066 | 95,075 | 2,567秒 | 公開参考値 |
+| gpt-5-6-luna | xhigh | 56.86 | 257/452 | 71.1 | 7,610,578 | 44,678 | 732秒 | 公開参考値 |
+| muse-spark-1-2 | xhigh | 54.87 | 248/452 | 100.8 | 13,693,824 | 99,226 | 928秒 | 公開参考値 |
+| claude-opus-4-8 | xhigh | 54.36 | 243/447 | 94.6 | 9,854,652 | 86,089 | 2,199秒 | 公開参考値 |
+| gpt-5-5 | medium | 53.98 | 244/452 | 46.0 | 2,438,539 | 19,625 | 1,289秒 | 公開参考値 |
+| claude-sonnet-5 | max | 53.85 | 238/442 | 268.5 | 72,415,756 | 214,118 | 4,804秒 | 公開参考値 |
+| gemini-3-7-flash | low | 53.76 | 243/452 | 130.4 | 15,056,565 | 73,365 | 1,252秒 | 公開参考値 |
+| gpt-5-6-terra | high | 53.76 | 243/452 | 33.5 | 1,557,053 | 21,517 | 364秒 | 公開参考値 |
+| grok-4-5 | high | 53.76 | 243/452 | 61.3 | 4,059,183 | 35,525 | 485秒 | 公開参考値 |
+| deepseek-v4-flash | max | 53.32 | 241/452 | 152.9 | 19,829,931 | 107,687 | 1,439秒 | 公開参考値 |
+| muse-spark-1-1 | xhigh | 53.32 | 241/452 | 95.8 | 12,005,399 | 74,008 | 898秒 | 公開参考値 |
+| claude-opus-4-8 | high | 51.77 | 234/452 | 72.5 | 4,908,687 | 50,064 | 1,067秒 | 公開参考値 |
+| gpt-5-4 | xhigh | 51.77 | 234/452 | 70.5 | 9,418,921 | 71,409 | 1,369秒 | 公開参考値 |
+| claude-sonnet-5 | xhigh | 49.67 | 224/451 | 185.5 | 30,695,628 | 120,699 | 2,414秒 | 公開参考値 |
+| claude-opus-4-8 | medium | 48.67 | 220/452 | 65.6 | 3,843,603 | 41,313 | 880秒 | 公開参考値 |
+| claude-sonnet-5 | high | 48.23 | 218/452 | 146.6 | 18,254,491 | 87,295 | 1,728秒 | 公開参考値 |
+| gemini-3-6-flash | high | 46.68 | 211/452 | 116.7 | 12,595,957 | 95,845 | 1,478秒 | 公開参考値 |
+| gpt-5-6-sol | low | 45.35 | 205/452 | 23.4 | 690,834 | 10,579 | 262秒 | 公開参考値 |
+| gpt-5-6-luna | high | 44.25 | 200/452 | 49.0 | 3,372,478 | 25,778 | 474秒 | 公開参考値 |
+| glm-5-2 | max | 43.78 | 197/450 | 129.1 | 12,606,560 | 78,175 | 2,629秒 | 公開参考値 |
+| grok-4-6 | low | 41.65 | 187/449 | 44.2 | 1,646,920 | 16,458 | 325秒 | 公開参考値 |
+| claude-opus-4-8 | low | 40.80 | 184/451 | 54.0 | 2,417,988 | 28,923 | 652秒 | 公開参考値 |
+| claude-sonnet-5 | medium | 39.78 | 179/450 | 107.6 | 9,286,962 | 56,817 | 1,121秒 | 公開参考値 |
+| glm-5-2 | high | 36.28 | 164/452 | 121.9 | 9,070,606 | 54,246 | 1,794秒 | 公開参考値 |
+| gemini-3-5-flash | high | 36.06 | 163/452 | 105.3 | 7,629,072 | 75,730 | 1,125秒 | 公開参考値 |
+| gpt-5-6-terra | medium | 35.11 | 158/450 | 25.1 | 725,101 | 11,747 | 230秒 | 公開参考値 |
+| kimi-k2-7-code | unspecified | 30.53 | 138/452 | 149.1 | 13,008,041 | 59,297 | 2,164秒 | 公開参考値 |
+| claude-sonnet-5 | low | 30.51 | 137/449 | 76.9 | 4,534,476 | 35,595 | 735秒 | 公開参考値 |
+| claude-sonnet-4-6 | high | 29.93 | 135/451 | 133.7 | 12,870,628 | 76,160 | 2,815秒 | 公開参考値 |
+| gpt-5-5 | low | 26.99 | 122/452 | 28.1 | 776,752 | 9,443 | 570秒 | 公開参考値 |
+| gpt-5-6-terra | low | 24.05 | 108/449 | 21.5 | 480,565 | 8,572 | 177秒 | 公開参考値 |
+| gemini-3-1-pro-preview | high | 11.73 | 53/452 | 75.6 | 2,403,677 | 28,369 | 868秒 | 公開参考値 |
+| gpt-5-6-luna | medium | 11.28 | 51/452 | 23.7 | 617,827 | 8,180 | 182秒 | 公開参考値 |
+| gpt-5-6-luna | low | 1.55 | 7/452 | 12.5 | 150,032 | 3,128 | 77秒 | 公開参考値 |
+
+1問あたりの値はすべて試行1回あたりの平均。**手数**はエージェントのステップ数（モデルの呼び出し回数）、**入力トークン**はキャッシュから読んだ分を含む入力の合計、**出力トークン**はreasoningを含む出力の合計、**時間**は試行1回の所要時間。公開値は公式JSONの `mean_agent_steps`、`mean_input_tokens`、`mean_output_tokens`、`mean_duration_seconds`（2026-10-15に再取得したJSONの値。`generated_at` は2026-09-22のままで、採点値と効率の値は2026-09-10のスナップショットと全70設定で一致した）。ローカル実測は、各構成の全113試行の試行記録（`result.json` の `agent_result` と `agent_execution`）から同じ項目を数えた。
+
+※1 verified-toolの入力は、KairyuのAPIが返す `usage.prompt_tokens` がTOOLルートで概算のため、エージェントが送った会話をトークナイザーで数えたL3入力（197,357,259）を113で割った値。
+※2 verified-toolの出力は、エージェントに返したanswer段階の `completion_tokens`（L3）。Kairyuの中で生成した出力の合計（L1、60,320,937）は1問あたり533,814。
+
+公式JSONのreasoningトークン（`mean_reasoning_tokens`）は5設定だけにある：gpt-6-astra（xhigh）11,256、gpt-6-astra（high）9,022、gpt-6-astra（max）36,556、gpt-6-astra（medium）5,511、gpt-6-astra（low）1,415。ローカル実測のthinkingの内訳は[ローカル実測の詳細](#ローカル実測の詳細apiコール数トークン数時間)にある。
+
+公開値は複数試行の集計、ローカル実測は各構成1試行。実行環境（公開値はModal、ローカル実測は手元のGPU）も違うため、時間は環境の差を含む。
+
+### 提供元の自己報告値（公式リーダーボード外）
+
+各提供元が発表資料で報告したDeepSWE v1.1の値（2026年9月公開モデルの8行は2026-09-30確認、Gemini 4 Argonなど5行は2026-10-11確認）。公式リーダーボードの集計ではなく、試行数・ハーネス・採点試行数が上表と異なるため、上表の順位には混ぜていない。
+
+| モデル | 推論設定 | pass@1 (%) | 条件 | 出典 |
+|---|---|---:|---|---|
+| Gemini 4 Argon | 最高のthinking設定 | 77.9 | Googleによる自己計測、mini-swe agentハーネス。反復数・採点数・CIは記載なし | [Gemini 4 Argon Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_model_evaluation.pdf)（2026-09-30） |
+| GPT-6.1 Sol | high | 75.2 | 発表ページの図のデータ値。low 64.4 / medium 73.0 / xhigh 71.9 / max 71.9 | [Introducing GPT-6.1 Sol](https://openai.com/index/introducing-gpt-6-1-sol/)（2026-09-29） |
+| Claude Opus 5.5 | max | 74.2 | adaptive thinking、5試行平均。ハーネス・採点数は記載なし | [システムカード](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf) §8.3（2026-09-22） |
+| DeepSeek-V4.1-Flash | reasoning_effort=100 | 74.2 | mini-SWE harness、各問題8サンプル、temperature=1.0、top_p=0.95、1Mコンテキスト。scaffold別では65.5〜74.2 | [モデルカード](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)（2026-09-10） |
+| Gemini 3.8 Flash | high | 73.7 | Googleによる自己計測、mini-swe agent。公式リーダーボードではhighが73.83 | [Gemini 3.8 Flash Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_3-8_flash_model_evaluation.pdf)（2026-09-02） |
+| Claude Sonnet 5.5 | max | 71.0 | adaptive thinking、5試行平均。ハーネス・採点数は記載なし | [システムカード](https://www-cdn.anthropic.com/870c8f525702625d2c62fc6dd04c857e3250bec1/Claude%20Sonnet%205.5%20System%20Card.pdf) §8.3（2026-09-28） |
+| Grok 4.7 | high | 71.0 | 試行数・採点数は記載なし | [Introducing Grok 4.7](https://x.ai/news/grok-4-7)（2026-09-21） |
+| GPT-6 Sol | max | 68.8 | 試行数・採点数は記載なし | [Introducing GPT-6 Sol and Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/)（2026-09-22） |
+| Kimi K3 | — | 67.5 | Kimi Codeハーネス。同じ脚注は、公式リーダーボード上のmini-SWE-agentでの値を67.3としている（現行の公式値はmaxで68.51） | [Kimi K3 README](https://github.com/MoonshotAI/Kimi-K3) |
+| Claude Fable 5.1 | max | 67.4 | 5試行平均。隠しテストが単一の参照解に依存し、より厳密な実装が失敗した例があると注記 | [システムカード](https://www-cdn.anthropic.com/0339e6a7c5c7b87f5c07798616dc32c215d14235/Claude%20Fable%205.1%20%26%20Claude%20Mythos%205.1%20System%20Card.pdf) §8.3（2026-09-01） |
+| GPT-6 Luna | max | 66.6 | 試行数・採点数は記載なし | [Introducing GPT-6 Sol and Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/)（2026-09-22） |
+| Gemini 3.7 Flash | high | 65.3 | Googleによる自己計測、mini swe agent、LiteLLM 1.96。公式リーダーボードの最高値はmediumの65.49 | [Gemini 3.7 Flash Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_model_evaluation.pdf)（2026-08） |
+| GLM-5.3 Flash | — | 63.4 | Z.aiの評価図の値。モデルカードの脚注ではmini-swe-agent、temperature=0.95、top_p=1.0、6h、400K（脚注は第三者の写しでのみ確認）。公式リーダーボードではmaxが63.39 | [GLM-5.3-Flash評価図](https://github.com/zai-org/GLM-5/blob/main/resources/bench_53.png) |
+
+DeepSeek-V4.1-Flashの提供元報告74.2とDeepSeek直接の59.29は、推論設定（提供元はreasoning_effort=100、DeepSeek直接はAPI既定で明示指定なし）、試行数（8サンプル／1回）、実行環境が異なる。差の原因は切り分けていない。
+
+### 採点に関する既知の報告（2026-10-11確認）
+
+DeepSWEの公式リポジトリには、v1.1の採点に関する未解決の報告が2件ある。2026-10-11時点でDatacurveの回答はなく、公式リーダーボードの値への影響は確定していない。このページのローカル実測も同じtask定義（commit `0b9fabb`）とverifierを使うため、同じ影響を受け得る。
+
+- [#105](https://github.com/datacurve-ai/deep-swe/issues/105)（2026-10-02）: パッチがテスト基盤（例: `tests/conftest.py`）を書き換えると、機能を実装しなくてもreward 1になる事例を26件報告している。例示されたタスク `adaptix-name-mapping-aliases` は、DeepSeek直接では不正解（f2pテスト失敗）だった。
+- [#107](https://github.com/datacurve-ai/deep-swe/issues/107)（2026-10-05）: vitestのworkerがクラッシュすると全テスト合格と採点される不具合。`claude-code-by-agents-recursive-delegation` では、公開出力のある合格134件のうち95件が該当し、うち47件以上は実際には不合格と推定されている。報告者は、他の20タスクも同じvitest採点だとしている。このタスクはDeepSeek直接では不正解（f2pテスト失敗）で、偽の合格にはなっていない。他のvitestタスクは未確認。
+
+## ローカル実測の条件
 
 ### 共通の条件
 
@@ -45,7 +170,7 @@ DeepSWE v1.1の全113問を、次の4つの構成で1周ずつ実測した。条
 
 Kairyuはモデルのプールを経由して、エージェントの会話（ツールコールとツール結果を含む）をそのままvLLMに渡す（`upstream_chat_models`）。オーケストレーションはなく、エージェントの1応答は1回のモデル呼び出し。DeepSeek 6GPUは `examples/deepseek-v4.1-flash-6gpu`、GLM 6GPUは `examples/glm-5.3-flash-6gpu`。エージェントは全呼び出しに推論設定maxを付けた。
 
-## 結果
+## ローカル実測の結果
 
 ### 構成ごとの正解数
 
@@ -69,121 +194,7 @@ Kairyuはモデルのプールを経由して、エージェントの会話（�
 
 DeepSeek直接・verified-tool・DeepSeek 6GPUの3構成すべてで正解した問題は46問、どれかで正解した問題は97問。
 
-### 他モデルの公開値との比較
-
-公開値は実行レポートに保存された **2026-09-10取得のスナップショット**。出典：[DeepSWE公式リーダーボードJSON](https://deepswe.datacurve.ai/artifacts/v1.1/leaderboard-live.json)。2026-09-30に再取得したJSONは `generated_at` が `2026-09-22T06:27:15.860279+00:00` に更新されていたが、70設定の採点値（モデル・推論設定・正解数・採点試行数・pass@1・pass@4・CI）はスナップショットと一致し、Opus 5.5など9月公開の新モデルはまだ掲載されていなかった。2026-10-11は公式JSONに到達できなかった。代わりに、第三者が公式JSONを日次で取得している[lprhodes/deepswe-tracker](https://github.com/lprhodes/deepswe-tracker)の写し（2026-10-09取得）を照合した。70設定の採点値はスナップショットと一致し、新しいモデルの掲載もなかった（`generated_at` は2026-09-22のまま）。新モデルの提供元による自己報告値は、下の[別表](#提供元の自己報告値公式リーダーボード外)に分けて記載する。
-
-ローカル実測は各構成113問×1回。公開値はDeepSWE v1.1 / Pier / mini-swe-agent / Modalでの複数試行集計で、採点試行数が設定ごとに異なる。推論設定、ソース・エージェントの厳密なリビジョン、コンテナイメージの同一性も未確認のため、同条件の順位や優劣を断定しない。公開値の応答回数・output tokensは比較資料にないため掲載していない。
-
-全公開設定を保持し、スコア順に表示する。ローカル実測（4構成）を太字で示す。
-
-| モデル | 推論設定 | pass@1 (%) | 正解 / 採点試行 | 区分 |
-|---|---|---:|---:|---|
-| **DeepSeek 6GPU（DeepSeek V4.1 Flash、Kairyu経由）** | max（APIに届いていることをrelayで確認） | 75.22 | 85/113 | **ローカル実測（Kairyu経由）** |
-| gpt-6-astra | xhigh | 74.12 | 335/452 | 公開参考値 |
-| gemini-3-8-flash | high | 73.83 | 330/447 | 公開参考値 |
-| claude-opus-5 | max | 73.65 | 327/444 | 公開参考値 |
-| gpt-6-astra | high | 73.23 | 331/452 | 公開参考値 |
-| gpt-6-astra | max | 73.23 | 331/452 | 公開参考値 |
-| claude-opus-5 | xhigh | 73.15 | 327/447 | 公開参考値 |
-| claude-opus-5 | high | 72.83 | 327/449 | 公開参考値 |
-| gpt-6-astra | medium | 72.79 | 329/452 | 公開参考値 |
-| gpt-5-6-sol | max | 72.67 | 327/450 | 公開参考値 |
-| gemini-3-8-flash | medium | 71.02 | 321/452 | 公開参考値 |
-| gpt-5-6-sol | xhigh | 70.73 | 319/451 | 公開参考値 |
-| claude-fable-5 | xhigh | 69.91 | 316/452 | 公開参考値 |
-| claude-fable-5 | max | 69.72 | 304/436 | 公開参考値 |
-| gpt-5-6-terra | max | 69.62 | 314/451 | 公開参考値 |
-| gpt-5-6-sol | high | 69.40 | 313/451 | 公開参考値 |
-| glm-5-3 | max | 68.96 | 311/451 | 公開参考値 |
-| claude-opus-5 | medium | 68.90 | 308/447 | 公開参考値 |
-| claude-fable-5 | high | 68.60 | 295/430 | 公開参考値 |
-| kimi-k3 | max | 68.51 | 309/451 | 公開参考値 |
-| grok-4-6 | medium | 67.48 | 305/452 | 公開参考値 |
-| gpt-5-6-luna | max | 67.19 | 301/448 | 公開参考値 |
-| gpt-5-5 | xhigh | 67.04 | 303/452 | 公開参考値 |
-| gpt-6-astra | low | 67.04 | 303/452 | 公開参考値 |
-| grok-4-6 | xhigh | 66.74 | 301/451 | 公開参考値 |
-| gemini-3-7-flash | medium | 65.49 | 296/452 | 公開参考値 |
-| claude-fable-5 | medium | 65.37 | 285/436 | 公開参考値 |
-| gemini-3-7-flash | high | 65.27 | 295/452 | 公開参考値 |
-| grok-4-6 | high | 65.19 | 294/451 | 公開参考値 |
-| gpt-5-5 | high | 64.38 | 291/452 | 公開参考値 |
-| **GLM 6GPU（GLM-5.3-Flash、Kairyu経由）** | max（APIに届いていることをrelayで確認） | 63.72 | 72/113 | **ローカル実測（Kairyu経由）** |
-| glm-5-3-flash | max | 63.39 | 284/448 | 公開参考値 |
-| deepseek-v4-pro | max | 62.83 | 284/452 | 公開参考値 |
-| gpt-5-6-sol | medium | 61.06 | 276/452 | 公開参考値 |
-| gpt-5-6-terra | xhigh | 60.18 | 272/452 | 公開参考値 |
-| claude-fable-5 | low | 59.58 | 258/433 | 公開参考値 |
-| **DeepSeek直接（DeepSeek V4.1 Flash）** | API既定（明示指定なし） | 59.29 | 67/113 | **ローカル実測** |
-| **verified-tool（DeepSeek V4.1 Flash + Quyet-1.0-Large、Kairyu経由）** | エージェントは指定なし（DeepSeekの各段階はhigh） | 59.29 | 67/113 | **ローカル実測（Kairyu経由）** |
-| claude-opus-4-8 | max | 58.97 | 253/429 | 公開参考値 |
-| claude-opus-5 | low | 58.13 | 261/449 | 公開参考値 |
-| qwen3-8-max | xhigh | 57.46 | 258/449 | 公開参考値 |
-| gpt-5-6-luna | xhigh | 56.86 | 257/452 | 公開参考値 |
-| muse-spark-1-2 | xhigh | 54.87 | 248/452 | 公開参考値 |
-| claude-opus-4-8 | xhigh | 54.36 | 243/447 | 公開参考値 |
-| gpt-5-5 | medium | 53.98 | 244/452 | 公開参考値 |
-| claude-sonnet-5 | max | 53.85 | 238/442 | 公開参考値 |
-| gemini-3-7-flash | low | 53.76 | 243/452 | 公開参考値 |
-| gpt-5-6-terra | high | 53.76 | 243/452 | 公開参考値 |
-| grok-4-5 | high | 53.76 | 243/452 | 公開参考値 |
-| deepseek-v4-flash | max | 53.32 | 241/452 | 公開参考値 |
-| muse-spark-1-1 | xhigh | 53.32 | 241/452 | 公開参考値 |
-| claude-opus-4-8 | high | 51.77 | 234/452 | 公開参考値 |
-| gpt-5-4 | xhigh | 51.77 | 234/452 | 公開参考値 |
-| claude-sonnet-5 | xhigh | 49.67 | 224/451 | 公開参考値 |
-| claude-opus-4-8 | medium | 48.67 | 220/452 | 公開参考値 |
-| claude-sonnet-5 | high | 48.23 | 218/452 | 公開参考値 |
-| gemini-3-6-flash | high | 46.68 | 211/452 | 公開参考値 |
-| gpt-5-6-sol | low | 45.35 | 205/452 | 公開参考値 |
-| gpt-5-6-luna | high | 44.25 | 200/452 | 公開参考値 |
-| glm-5-2 | max | 43.78 | 197/450 | 公開参考値 |
-| grok-4-6 | low | 41.65 | 187/449 | 公開参考値 |
-| claude-opus-4-8 | low | 40.80 | 184/451 | 公開参考値 |
-| claude-sonnet-5 | medium | 39.78 | 179/450 | 公開参考値 |
-| glm-5-2 | high | 36.28 | 164/452 | 公開参考値 |
-| gemini-3-5-flash | high | 36.06 | 163/452 | 公開参考値 |
-| gpt-5-6-terra | medium | 35.11 | 158/450 | 公開参考値 |
-| kimi-k2-7-code | unspecified | 30.53 | 138/452 | 公開参考値 |
-| claude-sonnet-5 | low | 30.51 | 137/449 | 公開参考値 |
-| claude-sonnet-4-6 | high | 29.93 | 135/451 | 公開参考値 |
-| gpt-5-5 | low | 26.99 | 122/452 | 公開参考値 |
-| gpt-5-6-terra | low | 24.05 | 108/449 | 公開参考値 |
-| gemini-3-1-pro-preview | high | 11.73 | 53/452 | 公開参考値 |
-| gpt-5-6-luna | medium | 11.28 | 51/452 | 公開参考値 |
-| gpt-5-6-luna | low | 1.55 | 7/452 | 公開参考値 |
-
-#### 提供元の自己報告値（公式リーダーボード外）
-
-各提供元が発表資料で報告したDeepSWE v1.1の値（2026年9月公開モデルの8行は2026-09-30確認、Gemini 4 Argonなど5行は2026-10-11確認）。公式リーダーボードの集計ではなく、試行数・ハーネス・採点試行数が上表と異なるため、上表の順位には混ぜていない。
-
-| モデル | 推論設定 | pass@1 (%) | 条件 | 出典 |
-|---|---|---:|---|---|
-| Gemini 4 Argon | 最高のthinking設定 | 77.9 | Googleによる自己計測、mini-swe agentハーネス。反復数・採点数・CIは記載なし | [Gemini 4 Argon Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_model_evaluation.pdf)（2026-09-30） |
-| GPT-6.1 Sol | high | 75.2 | 発表ページの図のデータ値。low 64.4 / medium 73.0 / xhigh 71.9 / max 71.9 | [Introducing GPT-6.1 Sol](https://openai.com/index/introducing-gpt-6-1-sol/)（2026-09-29） |
-| Claude Opus 5.5 | max | 74.2 | adaptive thinking、5試行平均。ハーネス・採点数は記載なし | [システムカード](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf) §8.3（2026-09-22） |
-| DeepSeek-V4.1-Flash | reasoning_effort=100 | 74.2 | mini-SWE harness、各問題8サンプル、temperature=1.0、top_p=0.95、1Mコンテキスト。scaffold別では65.5〜74.2 | [モデルカード](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)（2026-09-10） |
-| Gemini 3.8 Flash | high | 73.7 | Googleによる自己計測、mini-swe agent。公式リーダーボードではhighが73.83 | [Gemini 3.8 Flash Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_3-8_flash_model_evaluation.pdf)（2026-09-02） |
-| Claude Sonnet 5.5 | max | 71.0 | adaptive thinking、5試行平均。ハーネス・採点数は記載なし | [システムカード](https://www-cdn.anthropic.com/870c8f525702625d2c62fc6dd04c857e3250bec1/Claude%20Sonnet%205.5%20System%20Card.pdf) §8.3（2026-09-28） |
-| Grok 4.7 | high | 71.0 | 試行数・採点数は記載なし | [Introducing Grok 4.7](https://x.ai/news/grok-4-7)（2026-09-21） |
-| GPT-6 Sol | max | 68.8 | 試行数・採点数は記載なし | [Introducing GPT-6 Sol and Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/)（2026-09-22） |
-| Kimi K3 | — | 67.5 | Kimi Codeハーネス。同じ脚注は、公式リーダーボード上のmini-SWE-agentでの値を67.3としている（現行の公式値はmaxで68.51） | [Kimi K3 README](https://github.com/MoonshotAI/Kimi-K3) |
-| Claude Fable 5.1 | max | 67.4 | 5試行平均。隠しテストが単一の参照解に依存し、より厳密な実装が失敗した例があると注記 | [システムカード](https://www-cdn.anthropic.com/0339e6a7c5c7b87f5c07798616dc32c215d14235/Claude%20Fable%205.1%20%26%20Claude%20Mythos%205.1%20System%20Card.pdf) §8.3（2026-09-01） |
-| GPT-6 Luna | max | 66.6 | 試行数・採点数は記載なし | [Introducing GPT-6 Sol and Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/)（2026-09-22） |
-| Gemini 3.7 Flash | high | 65.3 | Googleによる自己計測、mini swe agent、LiteLLM 1.96。公式リーダーボードの最高値はmediumの65.49 | [Gemini 3.7 Flash Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_model_evaluation.pdf)（2026-08） |
-| GLM-5.3 Flash | — | 63.4 | Z.aiの評価図の値。モデルカードの脚注ではmini-swe-agent、temperature=0.95、top_p=1.0、6h、400K（脚注は第三者の写しでのみ確認）。公式リーダーボードではmaxが63.39 | [GLM-5.3-Flash評価図](https://github.com/zai-org/GLM-5/blob/main/resources/bench_53.png) |
-
-DeepSeek-V4.1-Flashの提供元報告74.2とDeepSeek直接の59.29は、推論設定（提供元はreasoning_effort=100、DeepSeek直接はAPI既定で明示指定なし）、試行数（8サンプル／1回）、実行環境が異なる。差の原因は切り分けていない。
-
-### 採点に関する既知の報告（2026-10-11確認）
-
-DeepSWEの公式リポジトリには、v1.1の採点に関する未解決の報告が2件ある。2026-10-11時点でDatacurveの回答はなく、公式リーダーボードの値への影響は確定していない。このページのローカル実測も同じtask定義（commit `0b9fabb`）とverifierを使うため、同じ影響を受け得る。
-
-- [#105](https://github.com/datacurve-ai/deep-swe/issues/105)（2026-10-02）: パッチがテスト基盤（例: `tests/conftest.py`）を書き換えると、機能を実装しなくてもreward 1になる事例を26件報告している。例示されたタスク `adaptix-name-mapping-aliases` は、DeepSeek直接では不正解（f2pテスト失敗）だった。
-- [#107](https://github.com/datacurve-ai/deep-swe/issues/107)（2026-10-05）: vitestのworkerがクラッシュすると全テスト合格と採点される不具合。`claude-code-by-agents-recursive-delegation` では、公開出力のある合格134件のうち95件が該当し、うち47件以上は実際には不合格と推定されている。報告者は、他の20タスクも同じvitest採点だとしている。このタスクはDeepSeek直接では不正解（f2pテスト失敗）で、偽の合格にはなっていない。他のvitestタスクは未確認。
-
-## APIコール数・トークン数・時間
+## ローカル実測の詳細（APIコール数・トークン数・時間）
 
 4構成を同じ定義で数えた。比（/ DeepSeek直接）はDeepSeekのトークナイザーで数えた構成だけに付け、GLM 6GPUには付けない（トークナイザーが違うため）。
 
@@ -277,7 +288,14 @@ DeepSeek直接では、thinkingの本文も `reasoning_content` としてエー�
 
 ## 集計から読み取れること
 
-比べる2つの構成ごとに分けた。
+比べる対象ごとに分けた。
+
+### ローカル実測と公開値（1問あたり）
+
+- 手数の平均は、公開70設定で12.5〜268.5、ローカル実測で23.6（verified-tool）〜194.5（DeepSeek 6GPU）。
+- 入力トークンの平均は、公開70設定で150,032〜72,415,757、ローカル実測で1,746,524（verified-tool）〜38,624,237（DeepSeek 6GPU）。
+- 出力トークンの平均は、公開70設定で3,128〜214,118、ローカル実測で83,137（GLM 6GPU）〜571,719（DeepSeek直接）。DeepSeek直接は公開70設定の最大を上回る。
+- 時間の平均は、公開70設定で77〜4,804秒、ローカル実測で2,603秒（GLM 6GPU）〜5,961秒（verified-tool）。実行環境が違うため、時間の差には環境の差が含まれる。
 
 ### verified-tool と DeepSeek直接
 
