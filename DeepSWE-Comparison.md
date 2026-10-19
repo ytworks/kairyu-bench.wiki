@@ -1,16 +1,17 @@
-# DeepSWE v1.1 実測結果：DeepSeek V4.1 Flash・GLM-5.3-Flash（Kairyu経由、6GPU・8GPU）と他モデルとの比較
+# DeepSWE v1.1 実測結果：DeepSeek V4.1 Flash（0909・1017）・GLM-5.3-Flash（Kairyu経由、6GPU・8GPU）と他モデルとの比較
 
-更新日: 2026-10-15（構成名を「モデル GPU数 推論設定」に統一し、旧「DeepSeek直接」はKairyu経由の8GPU・high（example `deepseek-v4.1-flash-8gpu`）だったため名前と条件を訂正。数える単位を「APIコール数」（L3・L1）と「ツールコール数」の2つに統一（旧「手数」「応答回数」「呼び出し」「読み取り」）。測定値は変更なし。Kairyu経由でDeepSeek V4.1 FlashとGLM-5.3-Flashをそれぞれ6GPU・推論設定maxで動かしたrunを追加。2026-10-12にKairyu verified-tool runと、APIコール数・トークン数の内訳を追加。他モデルの公開値は2026-09-30に公式JSONで再確認。2026-10-11は公式JSONに到達できず、第三者の写しで照合）
+更新日: 2026-10-19（Kairyu経由でDeepSeek-V4.1-Flash-1017（2026-10-17公開の重み）を6GPU・推論設定maxで動かしたrun「DeepSeek-1017 6GPU max」を追加。公式リーダーボードJSONを2026-10-19に再取得し、全70設定の採点値が変わっていないことを確認。2026-10-15は構成名を「モデル GPU数 推論設定」に統一し、旧「DeepSeek直接」はKairyu経由の8GPU・high（example `deepseek-v4.1-flash-8gpu`）だったため名前と条件を訂正。数える単位を「APIコール数」（L3・L1）と「ツールコール数」の2つに統一（旧「手数」「応答回数」「呼び出し」「読み取り」）。測定値は変更なし。Kairyu経由でDeepSeek V4.1 FlashとGLM-5.3-Flashをそれぞれ6GPU・推論設定maxで動かしたrunを追加。2026-10-12にKairyu verified-tool runと、APIコール数・トークン数の内訳を追加。他モデルの公開値は2026-09-30に公式JSONで再確認。2026-10-11は公式JSONに到達できず、第三者の写しで照合）
 
 ## 1. 測定結果の概要
 
-DeepSWE v1.1の全113問を、4つの構成で1周ずつ実測した。表の値は113問の合計。4構成ともKairyu経由。数える単位は2つだけ使う。**APIコール数**はAPIを呼んだ回数で、**L3**はエージェントがKairyuのAPIを呼んだ回数（エージェントから見た量。公式リーダーボードの `mean_agent_steps` と同じ）、**L1**はKairyuが各モデルを呼んだ回数（計算量）。**ツールコール数**は、L3のAPIコールの応答に入っていてエージェントが実行したコマンド（bash）の数で、1回のAPIコールに複数入ることがある。トークン数もL3とL1に分ける。1つのモデルに会話をそのまま渡す構成（DeepSeek 8GPU high、DeepSeek 6GPU max、GLM 6GPU max）では、L3の1コールがL1の1コールなのでL3とL1は同じ。DeepSeek+Quyet 8GPU high（オーケストレーション）では、L3の1コールの中でDeepSeekとQuyetを複数回呼ぶ。
+DeepSWE v1.1の全113問を、5つの構成で1周ずつ実測した。表の値は113問の合計。5構成ともKairyu経由。DeepSeek V4.1 Flashは2026-09-09公開の重み（0909）、DeepSeek-1017は2026-10-17公開の更新版の重み（DeepSeek-V4.1-Flash-1017。構造・トークナイザーは0909と同じ）。数える単位は2つだけ使う。**APIコール数**はAPIを呼んだ回数で、**L3**はエージェントがKairyuのAPIを呼んだ回数（エージェントから見た量。公式リーダーボードの `mean_agent_steps` と同じ）、**L1**はKairyuが各モデルを呼んだ回数（計算量）。**ツールコール数**は、L3のAPIコールの応答に入っていてエージェントが実行したコマンド（bash）の数で、1回のAPIコールに複数入ることがある。トークン数もL3とL1に分ける。1つのモデルに会話をそのまま渡す構成（DeepSeek 8GPU high、DeepSeek 6GPU max、DeepSeek-1017 6GPU max、GLM 6GPU max）では、L3の1コールがL1の1コールなのでL3とL1は同じ。DeepSeek+Quyet 8GPU high（オーケストレーション）では、L3の1コールの中でDeepSeekとQuyetを複数回呼ぶ。
 
 | 構成 | モデル | 推論の経路 | 推論設定 | 正解 / 113 | pass@1 | L3：APIコール数 | L1：APIコール数 | L3：入力トークン | L1：入力トークン | L3：出力トークン | L1：出力トークン | 所要時間 |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | DeepSeek 8GPU high | DeepSeek V4.1 Flash（GPU 0〜7） | Kairyu経由（会話をそのまま渡す） | high（エージェントは指定なし。exampleの既定） | 67 | 59.29% | 12,855 | 12,855 | 1,467,020,365 | 1,467,020,365 | 64,599,937 | 64,599,937 | 22時間33分32秒 |
 | DeepSeek+Quyet 8GPU high | DeepSeek V4.1 Flash（GPU 0〜5） + Quyet-1.0-Large（GPU 6、7） | Kairyu経由（オーケストレーション） | DeepSeekの各段階はhigh | 67 | 59.29% | 2,685 | 18,451（DeepSeek 5,360、Quyet 13,091） | 197,357,259 | 978,203,118（DeepSeek 439,670,451、Quyet 538,532,667） | 16,057,133 | 60,320,937（DeepSeek。Quyetは0） | 24時間51分02秒 |
 | DeepSeek 6GPU max | DeepSeek V4.1 Flash（GPU 0〜5） | Kairyu経由（会話をそのまま渡す） | max | 85 | 75.22% | 21,985 | 21,984 | 4,364,538,811 | 4,364,538,811 | 24,223,943 | 24,223,943 | 15時間21分55秒 |
+| DeepSeek-1017 6GPU max | DeepSeek V4.1 Flash 1017（GPU 0〜5） | Kairyu経由（会話をそのまま渡す） | max | 79 | 69.91% | 10,062 | 10,062 | 1,170,008,514 | 1,170,008,514 | 8,609,948 | 8,609,948 | 6時間04分10秒 |
 | GLM 6GPU max | GLM-5.3-Flash（GPU 0〜5） | Kairyu経由（会話をそのまま渡す） | max | 72 | 63.72% | 15,396 | 15,394 | 1,743,101,269 | 1,743,101,269 | 9,394,424 | 9,394,424 | 11時間21分45秒 |
 
 1問あたりの値は[3. APIコール数・トークン数・時間](#3-測定結果apiコール数トークン数時間)、数え方は[6. 測定の条件と数え方](#6-測定の条件と数え方)。
@@ -24,6 +25,7 @@ DeepSWE v1.1の全113問を、4つの構成で1周ずつ実測した。表の値
 | DeepSeek 8GPU high | 67 | 46 | 0 | 15問 | — |
 | DeepSeek+Quyet 8GPU high | 67 | 46 | 0 | 5問 | — |
 | DeepSeek 6GPU max | 85 | 28 | 2（採点の時間切れ） | 0問 | なし |
+| DeepSeek-1017 6GPU max | 79 | 34 | 2（採点の時間切れ） | 0問 | なし |
 | GLM 6GPU max | 72 | 41 | 1（採点の時間切れ） | 0問 | なし |
 
 時間制限到達は公式規則に従い不正解。未採点の問題も不正解として数え、再実行していない。
@@ -38,8 +40,12 @@ DeepSWE v1.1の全113問を、4つの構成で1周ずつ実測した。表の値
 | GLM 6GPU max / DeepSeek 6GPU max | 60 | 12 | 25 | 97 |
 | GLM 6GPU max / DeepSeek 8GPU high | 47 | 25 | 20 | 92 |
 | GLM 6GPU max / DeepSeek+Quyet 8GPU high | 50 | 22 | 17 | 89 |
+| DeepSeek-1017 6GPU max / DeepSeek 6GPU max | 67 | 12 | 18 | 97 |
+| DeepSeek-1017 6GPU max / DeepSeek 8GPU high | 56 | 23 | 11 | 90 |
+| DeepSeek-1017 6GPU max / DeepSeek+Quyet 8GPU high | 55 | 24 | 12 | 91 |
+| DeepSeek-1017 6GPU max / GLM 6GPU max | 56 | 23 | 16 | 95 |
 
-DeepSeek 8GPU high・DeepSeek+Quyet 8GPU high・DeepSeek 6GPU maxの3構成すべてで正解した問題は46問、どれかで正解した問題は97問。
+DeepSeek 8GPU high・DeepSeek+Quyet 8GPU high・DeepSeek 6GPU maxの3構成すべてで正解した問題は46問、どれかで正解した問題は97問。DeepSeek-1017 6GPU maxとGLM 6GPU maxを含む5構成すべてで正解した問題は33問、どれかで正解した問題は104問。
 
 ## 3. 測定結果：APIコール数・トークン数・時間
 
@@ -52,9 +58,10 @@ DeepSeek 8GPU high・DeepSeek+Quyet 8GPU high・DeepSeek 6GPU maxの3構成す�
 | DeepSeek 8GPU high | 113.7 | 104 | 113.8 | 13,011,046 | 10,131,047 | 12,982,481 | 571,719 | 470,653 | 571,681 | 527,564 | 5,406秒 | 4,446秒 |
 | DeepSeek+Quyet 8GPU high | 23.6 | 22 | 163.3 | 1,746,524※1 | — | 8,656,665 | 142,093※2 | 120,174 | 533,814 | 122,010 | 5,961秒 | 5,429秒 |
 | DeepSeek 6GPU max | 194.5 | 189 | 194.5 | 38,624,237 | 33,111,187 | 38,624,237 | 214,371 | 209,773 | 214,371 | 171,022 | 3,561秒 | 3,479秒 |
+| DeepSeek-1017 6GPU max | 89.0 | 76 | 89.0 | 10,354,058 | 7,263,650 | 10,354,058 | 76,194 | 71,105 | 76,194 | 51,030 | 1,311秒 | 1,198秒 |
 | GLM 6GPU max | 136.2 | 127 | 136.2 | 15,425,675 | 12,068,091 | 15,425,675 | 83,136 | 76,209 | 83,136 | 46,718 | 2,603秒 | 2,357秒 |
 
-L3のAPIコール数・入力・出力と時間は、各構成の全113試行の試行記録（`result.json` の `agent_result`、`agent_execution`）から数えた。L3のAPIコール数は `n_agent_steps`（公式JSONの `mean_agent_steps` と同じ項目）で、mini-swe-agentではエージェントの1ステップが1回のAPIコール（mini-swe-agentが記録した `api_calls` と同じ数）。L1のAPIコール数・入力・出力は、下の合計の表のL1の合計を113で割った値。DeepSeek+Quyet 8GPU highのL1はDeepSeekとQuyetの合計（DeepSeekだけではAPIコール47.4、入力3,890,889、出力533,814）。thinkingは下の出力トークンの表のL3 thinkingを113で割った値（DeepSeek+Quyet 8GPU highはanswer段階のthinking）。試行記録の合計は、Kairyu側で数えた下の合計の表と数件ずれる（DeepSeek 8GPU highのAPIコール数の合計12,852、入力の合計1,470,248,185に対し、合計の表ではL3 APIコール数12,855、L3入力1,467,020,365）。合計の表のL3 APIコール数は、途中で切れてエージェントに応答が届かなかったコールも含む。※1 DeepSeek+Quyet 8GPU highのL3入力は、KairyuのAPIが返す `usage.prompt_tokens` がTOOLルートで概算のため、エージェントが送った会話をトークナイザーで数えたL3入力（197,357,259）を113で割った値。※2 DeepSeek+Quyet 8GPU highのL3出力は、エージェントに返したanswer段階の値。
+L3のAPIコール数・入力・出力と時間は、各構成の全113試行の試行記録（`result.json` の `agent_result`、`agent_execution`）から数えた。L3のAPIコール数は `n_agent_steps`（公式JSONの `mean_agent_steps` と同じ項目）で、mini-swe-agentではエージェントの1ステップが1回のAPIコール（mini-swe-agentが記録した `api_calls` と同じ数）。L1のAPIコール数・入力・出力は、下の合計の表のL1の合計を113で割った値。DeepSeek+Quyet 8GPU highのL1はDeepSeekとQuyetの合計（DeepSeekだけではAPIコール47.4、入力3,890,889、出力533,814）。thinkingは下の出力トークンの表のL3 thinkingを113で割った値（DeepSeek+Quyet 8GPU highはanswer段階のthinking）。試行記録の合計は、Kairyu側で数えた下の合計の表と数件ずれる（DeepSeek 8GPU highのAPIコール数の合計12,852、入力の合計1,470,248,185に対し、合計の表ではL3 APIコール数12,855、L3入力1,467,020,365）。合計の表のL3 APIコール数は、途中で切れてエージェントに応答が届かなかったコールも含む。DeepSeek-1017 6GPU maxでは、試行記録のAPIコール数の合計10,059に対し合計の表では10,062（入力の合計はどちらも1,170,008,514）。※1 DeepSeek+Quyet 8GPU highのL3入力は、KairyuのAPIが返す `usage.prompt_tokens` がTOOLルートで概算のため、エージェントが送った会話をトークナイザーで数えたL3入力（197,357,259）を113で割った値。※2 DeepSeek+Quyet 8GPU highのL3出力は、エージェントに返したanswer段階の値。
 
 ### 合計：APIコール数
 
@@ -63,6 +70,7 @@ L3のAPIコール数・入力・出力と時間は、各構成の全113試行の
 | DeepSeek 8GPU high | 12,855 | 113.8 | — | 22,188 | 1.73 | 12,855（DeepSeek） | 0 | 12,855 | — |
 | DeepSeek+Quyet 8GPU high | 2,685（0.21倍） | 23.8（0.21倍） | 11（900秒での切断6、3時間の打ち切り5） | 9,167（0.41倍） | 3.43（TOOLルートは3.49） | 5,360（DeepSeek、0.42倍） | 13,091 | 18,451（1.44倍） | — |
 | DeepSeek 6GPU max | 21,985（1.71倍） | 194.6（1.71倍） | 1（エージェント側の切断） | 22,773（1.03倍） | 1.04 | 21,984（DeepSeek、1.71倍） | 0 | 21,984（1.71倍） | 89（応答75、切断9、エラー5） |
+| DeepSeek-1017 6GPU max | 10,062（0.78倍） | 89.0（0.78倍） | 0 | 10,583（0.48倍） | 1.05 | 10,062（DeepSeek、0.78倍） | 0 | 10,062（0.78倍） | 0 |
 | GLM 6GPU max | 15,396 | 136.2 | 2（HTTP 502） | 16,437 | 1.07 | 15,394（GLM） | 0 | 15,394 | 0 |
 
 ### 合計：入力トークン
@@ -72,6 +80,7 @@ L3のAPIコール数・入力・出力と時間は、各構成の全113試行の
 | DeepSeek 8GPU high | 1,467,020,365 | 1,467,020,365（DeepSeek） | 0 | 1,467,020,365 | 記録がなく未計測 |
 | DeepSeek+Quyet 8GPU high | 197,357,259（0.13倍） | 439,670,451（DeepSeek、0.30倍） | 538,532,667 | 978,203,118（0.67倍） | DeepSeek 68.9%、Quyet（GPU 7：候補判定と形式判定）89.0%、Quyet（GPU 6：ルート判定）22.2%（サーバー起動からの累計で、run前の検証分の約1%を含む） |
 | DeepSeek 6GPU max | 4,364,538,811（2.98倍） | 4,364,538,811（DeepSeek、2.98倍） | 0 | 4,364,538,811（2.98倍） | 要求ごとの再利用数をvLLMが返さない設定のため未計測 |
+| DeepSeek-1017 6GPU max | 1,170,008,514（0.80倍） | 1,170,008,514（DeepSeek、0.80倍） | 0 | 1,170,008,514（0.80倍） | 91.2%（vLLMの `prefix_cache_queries/hits` のrun開始からの差分） |
 | GLM 6GPU max | 1,743,101,269 | 1,743,101,269（GLM） | 0 | 1,743,101,269 | 要求ごとの再利用数をvLLMが返さない設定のため未計測 |
 
 ### 合計：出力トークン（本文とthinking）
@@ -81,11 +90,12 @@ L3のAPIコール数・入力・出力と時間は、各構成の全113試行の
 | DeepSeek 8GPU high | 64,599,937 | 4,985,243 | 59,614,694（92.3%） | 64,599,937（DeepSeek） | 4,985,243 | 59,614,694（92.3%） | 0 |
 | DeepSeek+Quyet 8GPU high | 16,057,133（0.25倍） | 2,269,949（0.46倍） | 13,787,184（85.9%、0.23倍） | 60,320,937（DeepSeek、0.93倍） | 約7,349,000（約1.47倍） | 約52,971,000（87.8%、約0.89倍） | 0 |
 | DeepSeek 6GPU max | 24,223,943（0.37倍） | 4,898,431（0.98倍） | 19,325,512（79.8%、0.32倍） | 24,223,943（DeepSeek、0.37倍） | 4,898,431（0.98倍） | 19,325,512（79.8%、0.32倍） | 0 |
+| DeepSeek-1017 6GPU max | 8,609,948（0.13倍） | 2,843,585（0.57倍） | 5,766,363（67.0%、0.10倍） | 8,609,948（DeepSeek、0.13倍） | 2,843,585（0.57倍） | 5,766,363（67.0%、0.10倍） | 0 |
 | GLM 6GPU max | 9,394,424 | 4,115,246 | 5,279,178（56.2%） | 9,394,424（GLM） | 4,115,246 | 5,279,178（56.2%） | 0 |
 
-DeepSeek 8GPU highでは、thinkingの本文も `reasoning_content` としてエージェントに返っている。DeepSeek+Quyet 8GPU highのL3 thinkingは、最後のanswer段階のthinkingのトークン数で、本文はエージェントに返していない（`reasoning_content` は空）。DeepSeek 6GPU maxとGLM 6GPU maxでは、DeepSeek 8GPU highと同じくthinkingの本文が `reasoning_content` としてエージェントに返っている。
+DeepSeek 8GPU highでは、thinkingの本文も `reasoning_content` としてエージェントに返っている。DeepSeek+Quyet 8GPU highのL3 thinkingは、最後のanswer段階のthinkingのトークン数で、本文はエージェントに返していない（`reasoning_content` は空）。DeepSeek 6GPU max、DeepSeek-1017 6GPU max、GLM 6GPU maxでは、DeepSeek 8GPU highと同じくthinkingの本文が `reasoning_content` としてエージェントに返っている。
 
-### モデル別・段階別の内訳（DeepSeek+Quyet 8GPU high、DeepSeek 6GPU max、GLM 6GPU max）
+### モデル別・段階別の内訳（DeepSeek+Quyet 8GPU high、DeepSeek 6GPU max、DeepSeek-1017 6GPU max、GLM 6GPU max）
 
 | 構成とモデル | 段階 | APIコール数 | 問数 | 入力 | 出力 | 本文 | thinking | 1APIコールの出力 p50 | 1APIコールの時間 p50 | 時間の合計 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -99,6 +109,7 @@ DeepSeek 8GPU highでは、thinkingの本文も `reasoning_content` としてエ
 | 〃 | 形式判定（7問） | 2,686 | 17,857 | 42,175,015 | 0 | — | — | — | 1.3秒 | 1.2時間 |
 | 〃 | 小計（Quyet全体） | 13,091 | 254,747 | 538,532,667 | 0 | — | — | | | 5.1時間 |
 | DeepSeek 6GPU max：DeepSeek V4.1 Flash（GPU 0〜5） | 応答 | 21,984 | — | 4,364,538,811 | 24,223,943 | 4,898,431 | 19,325,512 | 383 | 6.8秒 | 96.9時間 |
+| DeepSeek-1017 6GPU max：DeepSeek V4.1 Flash 1017（GPU 0〜5） | 応答 | 10,062 | — | 1,170,008,514 | 8,609,948 | 2,843,585 | 5,766,363 | 288 | 5.2秒 | 34.4時間 |
 | GLM 6GPU max：GLM-5.3-Flash（GPU 0〜5） | 応答 | 15,394 | — | 1,743,101,269 | 9,394,424 | 4,115,246 | 5,279,178 | 174 | 5.3秒 | 61.6時間 |
 
 ※ 候補判定の時間は、L3の1APIコール分のQuyetのAPIコール（32問ずつ並列に約3回）を合わせた値。形式判定のうち135回は、応答が長いなどの理由で判定できず、判定なしで公開した。
@@ -110,6 +121,7 @@ DeepSeek 8GPU highでは、thinkingの本文も `reasoning_content` としてエ
 | DeepSeek 8GPU high | 1.73 | 1 | 0 | 114,121 | 114,121 | 0 | 5,025 | 388 | 4,637 | — | — |
 | DeepSeek+Quyet 8GPU high（TOOLルート） | 3.49 | 2.04 | 5.03 | 73,271 | 167,549 | 208,289 | 23,270 | 約2,830 | 約20,440 | 16,681 | 6,589 |
 | DeepSeek 6GPU max | 1.04 | 1 | 0 | 198,533 | 198,533 | 0 | 1,102 | 223 | 879 | — | — |
+| DeepSeek-1017 6GPU max | 1.05 | 1 | 0 | 116,280 | 116,280 | 0 | 856 | 283 | 573 | — | — |
 | GLM 6GPU max | 1.07 | 1 | 0 | 113,233 | 113,233 | 0 | 610 | 267 | 343 | — | — |
 
 ## 4. 他モデルとの比較（公式リーダーボード）
@@ -120,7 +132,7 @@ DeepSeek 8GPU highでは、thinkingの本文も `reasoning_content` としてエ
 
 ローカル実測は各構成113問×1回。公開値はDeepSWE v1.1 / Pier / mini-swe-agent / Modalでの複数試行集計で、採点試行数が設定ごとに異なる。推論設定、ソース・エージェントの厳密なリビジョン、コンテナイメージの同一性も未確認のため、同条件の順位や優劣を断定しない。公開値のAPIコール数・トークン数・時間も、同じ公式JSONから引用した。
 
-APIコール数・入力トークン・出力トークン・時間は公式JSONの `mean_agent_steps`（エージェントのステップ数。mini-swe-agentでは1ステップが1回のAPIコール）、`mean_input_tokens`、`mean_output_tokens`、`mean_duration_seconds`（中央値は `median_*`）。2026-10-15に再取得したJSONは `generated_at` が2026-09-22のままで、採点値と効率の値は2026-09-10のスナップショットと全70設定で一致した。定義は[3. APIコール数・トークン数・時間の1問あたりの表](#1問あたり公式リーダーボードと同じ定義)と同じ（入力はキャッシュから読んだ分を含み、出力はreasoningを含む）。公開値はModal上の複数試行、実測は手元のGPUでの各構成1試行のため、時間には環境の差が含まれる。
+APIコール数・入力トークン・出力トークン・時間は公式JSONの `mean_agent_steps`（エージェントのステップ数。mini-swe-agentでは1ステップが1回のAPIコール）、`mean_input_tokens`、`mean_output_tokens`、`mean_duration_seconds`（中央値は `median_*`）。2026-10-15に再取得したJSONは `generated_at` が2026-09-22のままで、採点値と効率の値は2026-09-10のスナップショットと全70設定で一致した。2026-10-19に再取得したJSONも `generated_at` は2026-09-22のままで、全70設定の採点値は変わっていなかった。定義は[3. APIコール数・トークン数・時間の1問あたりの表](#1問あたり公式リーダーボードと同じ定義)と同じ（入力はキャッシュから読んだ分を含み、出力はreasoningを含む）。公開値はModal上の複数試行、実測は手元のGPUでの各構成1試行のため、時間には環境の差が含まれる。
 
 ### 同じモデルの公開値との比較
 
@@ -131,14 +143,16 @@ APIコール数・入力トークン・出力トークン・時間は公式JSON�
 | GLM-5.3 Flash | 提供元報告（Z.ai） | — | 63.4 | — | 公表なし | 公表なし | 公表なし | 公表なし |
 | DeepSeek V4.1 Flash | **実測（DeepSeek 6GPU max）** | max | 75.22 | 85/113 | 194.5 / 189 | 38,624,237 / 33,111,187 | 214,371 / 209,773 | 3,561秒 / 3,479秒 |
 | DeepSeek V4.1 Flash | **実測（DeepSeek 8GPU high）** | high（エージェントは指定なし。exampleの既定） | 59.29 | 67/113 | 113.7 / 104 | 13,011,046 / 10,131,047 | 571,719 / 470,653 | 5,406秒 / 4,446秒 |
+| DeepSeek V4.1 Flash 1017 | **実測（DeepSeek-1017 6GPU max）** | max | 69.91 | 79/113 | 89.0 / 76 | 10,354,058 / 7,263,650 | 76,194 / 71,105 | 1,311秒 / 1,198秒 |
 | DeepSeek-V4.1-Flash | 提供元報告（DeepSeek） | reasoning_effort=100 | 74.2 | — | 公表なし | 公表なし | 公表なし | 公表なし |
+| DeepSeek-V4.1-Flash-1017 | 提供元報告（DeepSeek） | 記載なし | 77.0 | — | 公表なし | 公表なし | 公表なし | 公表なし |
 | DeepSeek-V4-Flash（前の版） | 公式リーダーボード（`deepseek-v4-flash`） | max | 53.32 | 241/452 | 152.9 / 148 | 19,829,931 / 17,312,560 | 107,687 / 104,492 | 1,439秒 / 1,384秒 |
 
-DeepSeek V4.1 Flashは公式リーダーボードに載っていない（前の版のV4 Flashは載っている）。提供元報告の条件は[提供元の自己報告値](#提供元の自己報告値公式リーダーボード外)の表にある。
+DeepSeek V4.1 Flashは、0909・1017とも公式リーダーボードに載っていない（前の版のV4 Flashは載っている）。提供元報告の条件は[提供元の自己報告値](#提供元の自己報告値公式リーダーボード外)の表にある。
 
 ### 全公開設定との比較
 
-全公開設定（70）と実測（4構成、太字）をpass@1の順に並べた。各値は1問あたりの平均。
+全公開設定（70）と実測（5構成、太字）をpass@1の順に並べた。各値は1問あたりの平均。
 
 | モデル | 推論設定 | pass@1 (%) | 正解 / 採点試行 | APIコール数（平均） | 入力トークン（平均） | 出力トークン（平均） | 時間（平均） | 区分 |
 |---|---|---:|---:|---:|---:|---:|---:|---|
@@ -155,6 +169,7 @@ DeepSeek V4.1 Flashは公式リーダーボードに載っていない（前の�
 | gemini-3-8-flash | medium | 71.02 | 321/452 | 147.3 | 16,863,940 | 124,684 | 827秒 | 公開参考値 |
 | gpt-5-6-sol | xhigh | 70.73 | 319/451 | 44.0 | 4,259,318 | 40,745 | 801秒 | 公開参考値 |
 | claude-fable-5 | xhigh | 69.91 | 316/452 | 68.4 | 7,329,161 | 80,352 | 1,412秒 | 公開参考値 |
+| **DeepSeek-1017 6GPU max（DeepSeek V4.1 Flash 1017、Kairyu経由）** | max（APIに届いていることをrelayで確認） | 69.91 | 79/113 | 89.0 | 10,354,058 | 76,194 | 1,311秒 | **ローカル実測（Kairyu経由）** |
 | claude-fable-5 | max | 69.72 | 304/436 | 88.4 | 12,638,832 | 118,593 | 2,092秒 | 公開参考値 |
 | gpt-5-6-terra | max | 69.62 | 314/451 | 75.9 | 9,230,561 | 71,939 | 1,017秒 | 公開参考値 |
 | gpt-5-6-sol | high | 69.40 | 313/451 | 36.9 | 2,713,572 | 28,450 | 594秒 | 公開参考値 |
@@ -221,11 +236,12 @@ DeepSeek V4.1 Flashは公式リーダーボードに載っていない（前の�
 
 ### 提供元の自己報告値（公式リーダーボード外）
 
-各提供元が発表資料で報告したDeepSWE v1.1の値（2026年9月公開モデルの8行は2026-09-30確認、Gemini 4 Argonなど5行は2026-10-11確認）。公式リーダーボードの集計ではなく、試行数・ハーネス・採点試行数が上表と異なるため、上表の順位には混ぜていない。
+各提供元が発表資料で報告したDeepSWE v1.1の値（2026年9月公開モデルの8行は2026-09-30確認、Gemini 4 Argonなど5行は2026-10-11確認、DeepSeek-V4.1-Flash-1017は2026-10-19確認）。公式リーダーボードの集計ではなく、試行数・ハーネス・採点試行数が上表と異なるため、上表の順位には混ぜていない。
 
 | モデル | 推論設定 | pass@1 (%) | 条件 | 出典 |
 |---|---|---:|---|---|
 | Gemini 4 Argon | 最高のthinking設定 | 77.9 | Googleによる自己計測、mini-swe agentハーネス。反復数・採点数・CIは記載なし | [Gemini 4 Argon Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_argon_model_evaluation.pdf)（2026-09-30） |
+| DeepSeek-V4.1-Flash-1017 | 記載なし | 77.0 | Mini-SWE-V2ハーネス（モデルカードの脚注）。推論設定・試行数・採点数は記載なし。同じ表の前の版（DeepSeek-V4.1-Flash）は74.2。推奨サンプリングはtemperature 1.0、top_p 1.0 | [モデルカード](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017)（2026-10-17） |
 | GPT-6.1 Sol | high | 75.2 | 発表ページの図のデータ値。low 64.4 / medium 73.0 / xhigh 71.9 / max 71.9 | [Introducing GPT-6.1 Sol](https://openai.com/index/introducing-gpt-6-1-sol/)（2026-09-29） |
 | Claude Opus 5.5 | max | 74.2 | adaptive thinking、5試行平均。ハーネス・採点数は記載なし | [システムカード](https://www-cdn.anthropic.com/fc1b44717c85dc068bc6ba5024219938094694bd/Claude%20Opus%205.5%20System%20Card.pdf) §8.3（2026-09-22） |
 | DeepSeek-V4.1-Flash | reasoning_effort=100 | 74.2 | mini-SWE harness、各問題8サンプル、temperature=1.0、top_p=0.95、1Mコンテキスト。scaffold別では65.5〜74.2 | [モデルカード](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)（2026-09-10） |
@@ -239,7 +255,7 @@ DeepSeek V4.1 Flashは公式リーダーボードに載っていない（前の�
 | Gemini 3.7 Flash | high | 65.3 | Googleによる自己計測、mini swe agent、LiteLLM 1.96。公式リーダーボードの最高値はmediumの65.49 | [Gemini 3.7 Flash Model evaluation](https://storage.googleapis.com/deepmind-media/gemini/gemini_3-7_flash_model_evaluation.pdf)（2026-08） |
 | GLM-5.3 Flash | — | 63.4 | Z.aiの評価図の値。モデルカードの脚注ではmini-swe-agent、temperature=0.95、top_p=1.0、6h、400K（脚注は第三者の写しでのみ確認）。公式リーダーボードではmaxが63.39 | [GLM-5.3-Flash評価図](https://github.com/zai-org/GLM-5/blob/main/resources/bench_53.png) |
 
-DeepSeek-V4.1-Flashの提供元報告74.2とDeepSeek 8GPU highの59.29は、推論設定（提供元はreasoning_effort=100、DeepSeek 8GPU highはhigh）、試行数（8サンプル／1回）、実行環境が異なる。差の原因は切り分けていない。
+DeepSeek-V4.1-Flashの提供元報告74.2とDeepSeek 8GPU highの59.29は、推論設定（提供元はreasoning_effort=100、DeepSeek 8GPU highはhigh）、試行数（8サンプル／1回）、実行環境が異なる。差の原因は切り分けていない。DeepSeek-V4.1-Flash-1017の提供元報告77.0とDeepSeek-1017 6GPU maxの69.91も、ハーネスの版（Mini-SWE-V2／公式のmini-swe-agent）、試行数（記載なし／1回）、実行環境が異なり、差の原因は切り分けていない。
 
 提供元の自己報告値には、APIコール数・トークン数・時間の公表がない。
 
@@ -268,13 +284,20 @@ DeepSeek-V4.1-Flashの提供元報告74.2とDeepSeek 8GPU highの59.29は、推�
 - GLM 6GPU maxのL3のAPIコール数は15,396回で、DeepSeek 6GPU maxの21,985回の0.70倍。L3の1APIコールあたりのツールコール数は1.07個。L3入力は17.43億（DeepSeek 6GPU maxは43.65億）。トークナイザーが違うため、トークン数の比は示さない。
 - GLM 6GPU maxの出力は939万で、thinkingの割合は56.2%（DeepSeek 6GPU maxは79.8%）。L3の1APIコールあたりの出力は610トークン。所要時間は11時間22分で、時間制限（3時間）に達した問題はなかった。L3の1APIコールの時間のp50は5.3秒、GLMの時間の合計は61.6時間。
 
+#### DeepSeek-1017 6GPU max と DeepSeek 6GPU max
+
+- DeepSeek-1017 6GPU max（重みを1017に更新、推論設定max、会話をそのまま渡す）は79/113で、DeepSeek 6GPU maxの85/113より6問少なく、DeepSeek 8GPU high・DeepSeek+Quyet 8GPU highの67/113より12問多い。DeepSeek 6GPU maxと両方で正解した問題は67問、1017だけが正解した問題は12問、DeepSeek 6GPU maxだけが正解した問題は18問。その18問のうち15問は、落としたテストが1〜2件（残りはtengoが3件、kcp-goとonedumpは大半）。重み（0909→1017）、vLLM（2026-09-30のnightly→v0.32.0）、L1の既定のtop_p（0.95→1.0。1017のモデルカードの推奨）が同時に違い、どれが効いたかは切り分けていない。各構成1試行のため、試行ごとのばらつきも含む。
+- L3のAPIコール数はDeepSeek 6GPU maxの0.46倍（21,985→10,062）で、1問あたり平均89.0回（DeepSeek 6GPU max 194.5回）。ツールコール数も0.46倍（22,773→10,583）で、L3の1APIコールあたり1.05個。L3入力は0.27倍（43.65億→11.70億）で、L3の1APIコールあたりでは116,280（DeepSeek 6GPU max 198,533）。
+- 出力はDeepSeek 6GPU maxの0.36倍（2,422万→861万）。L3の1APIコールあたりの出力は856トークン（DeepSeek 6GPU max 1,102）、thinkingの割合は67.0%（DeepSeek 6GPU max 79.8%）。モデルカードの「出力が短くなり、早くタスクを終える」という記載と同じ向き。
+- 所要時間は6時間04分（DeepSeek 6GPU max 15時間22分、0.40倍）で、1問あたり平均1,311秒（DeepSeek 6GPU max 3,561秒）。時間制限（3時間）に達した問題はなかった。L3の1APIコールの時間のp50は5.2秒、DeepSeekの時間の合計は34.4時間（DeepSeek 6GPU max 96.9時間）。プレフィックスキャッシュの再利用率は91.2%。
+
 ### 他モデルとの位置づけ
 
-- pass@1は、DeepSeek 6GPU maxの75.22%が公開70設定の最高（gpt-6-astra xhighの74.12%）より1.10ポイント高い。GLM 6GPU maxの63.72%は、同じモデルの公式値（glm-5-3-flash max）の63.39%より0.33ポイント高い。実測は各構成1試行、公開値は複数試行の集計。
+- pass@1は、DeepSeek 6GPU maxの75.22%が公開70設定の最高（gpt-6-astra xhighの74.12%）より1.10ポイント高い。GLM 6GPU maxの63.72%は、同じモデルの公式値（glm-5-3-flash max）の63.39%より0.33ポイント高い。DeepSeek-1017 6GPU maxの69.91%は、公開70設定のうち11設定より低く、claude-fable-5 xhighの69.91%と同じ。実測は各構成1試行、公開値は複数試行の集計。
 - APIコール数の平均は、公開70設定で12.5〜268.5、ローカル実測で23.6（DeepSeek+Quyet 8GPU high）〜194.5（DeepSeek 6GPU max）。
 - 入力トークンの平均は、公開70設定で150,032〜72,415,756、ローカル実測で1,746,524（DeepSeek+Quyet 8GPU high）〜38,624,237（DeepSeek 6GPU max）。
-- 出力トークンの平均は、公開70設定で3,128〜214,118、ローカル実測で83,137（GLM 6GPU max）〜571,719（DeepSeek 8GPU high）。DeepSeek 8GPU highは公開70設定の最大を上回る。
-- 時間の平均は、公開70設定で77〜4,804秒、ローカル実測で2,603秒（GLM 6GPU max）〜5,961秒（DeepSeek+Quyet 8GPU high）。実行環境が違うため、時間の差には環境の差が含まれる。
+- 出力トークンの平均は、公開70設定で3,128〜214,118、ローカル実測で76,194（DeepSeek-1017 6GPU max）〜571,719（DeepSeek 8GPU high）。DeepSeek 8GPU highは公開70設定の最大を上回る。
+- 時間の平均は、公開70設定で77〜4,804秒、ローカル実測で1,311秒（DeepSeek-1017 6GPU max）〜5,961秒（DeepSeek+Quyet 8GPU high）。実行環境が違うため、時間の差には環境の差が含まれる。
 
 ## 6. 測定の条件と数え方
 
@@ -282,7 +305,7 @@ DeepSeek-V4.1-Flashの提供元報告74.2とDeepSeek 8GPU highの59.29は、推�
 
 - DeepSWE v1.1（task定義 commit `0b9fabb`）の全113問を、各問1回、最大8並列で実行し、公式評価で採点した。
 - エージェントはmini-swe-agent、実行環境はローカルDocker。
-- 4構成ともエージェントはKairyuのAPIを呼ぶ。構成ごとに違うのは、モデルとGPUの割り当て、推論の経路（会話をそのまま渡すか、オーケストレーションか）、推論設定。
+- 5構成ともエージェントはKairyuのAPIを呼ぶ。構成ごとに違うのは、モデルとGPUの割り当て、推論の経路（会話をそのまま渡すか、オーケストレーションか）、推論設定。
 
 ### 構成ごとの条件
 
@@ -291,6 +314,7 @@ DeepSeek-V4.1-Flashの提供元報告74.2とDeepSeek 8GPU highの59.29は、推�
 | DeepSeek 8GPU high | `deepswe-full-8w-20260912-r1` | `deepseek-v4.1-flash` | DeepSeek V4.1 Flash（TP8/EP8、DSpark 5、GPU 0〜7。example `deepseek-v4.1-flash-8gpu`） | high（エージェントは指定なし。exampleの既定がhigh） | Kairyuがそのまま vLLM に渡す | 2026-09-13 00:59:38 JST | 22時間33分32秒 |
 | DeepSeek+Quyet 8GPU high | `deepswe-quyet-verified-tool-8w-20261011-r1` | `kairyu-verified-tool` | DeepSeek V4.1 Flash（GPU 0〜5）、Quyet-1.0-Large×2（GPU 6：ルート判定、GPU 7：候補判定と形式判定） | エージェントは指定なし。Kairyuのトレースでは、DeepSeekの各段階が `reasoning_effort=high` | Kairyuが段階ごとにプロンプトを組み立てる | 2026-10-12 12:53:18 JST | 24時間51分02秒 |
 | DeepSeek 6GPU max | `deepswe-deepseek-v4.1-flash-6gpu-max-8w-20261013-r1` | `deepseek-v4.1-flash` | DeepSeek V4.1 Flash（DP6/EP6、DSpark 5、GPU 0〜5） | max（エージェントが全APIコールに `reasoning_effort=max` を付けた。relayの記録で確認） | Kairyuがそのまま vLLM に渡す | 2026-10-14 10:59:06 JST | 15時間21分55秒 |
+| DeepSeek-1017 6GPU max | `deepswe-deepseek-v4.1-flash-1017-6gpu-max-8w-20261019-r1` | `deepseek-v4.1-flash-1017` | DeepSeek V4.1 Flash 1017（DP6/EP6、DSpark 5、GPU 0〜5。vLLM v0.32.0） | max（エージェントが全APIコールに `reasoning_effort=max` を付けた。relayの記録で確認。run前に、vLLMがこの会話を `Reasoning Effort: 100` で描画することを `/tokenize` で確認） | Kairyuがそのまま vLLM に渡す | 2026-10-19 13:32:13 JST | 6時間04分10秒 |
 | GLM 6GPU max | `deepswe-glm-5.3-flash-6gpu-max-8w-20261014-r1` | `glm-5.3-flash` | GLM-5.3-Flash（公式FP8、TP2×DP3/EP6、MTP 3、GPU 0〜5） | max（エージェントが全APIコールに `reasoning_effort=max` を付けた。relayの記録で確認） | Kairyuがそのまま vLLM に渡す | 2026-10-15 00:29:00 JST | 11時間21分45秒 |
 
 ### DeepSeek+Quyet 8GPU highの処理
@@ -301,9 +325,9 @@ L3の1APIコールごとに次の処理をする。
 - TOOLルート：DeepSeekがツールコールの候補を10〜16個出し（candidates）、Quyetが候補ごとに6問で判定し（候補判定）、DeepSeekが候補と判定を読んで応答を作る（answer）。最後にQuyetが応答の形式を7問で判定し、不合格ならDeepSeekが直す（最大2回）。
 - THINKルート：DeepSeekがそのまま応答する。
 
-### DeepSeek 6GPU max・GLM 6GPU maxの処理
+### DeepSeek 6GPU max・DeepSeek-1017 6GPU max・GLM 6GPU maxの処理
 
-Kairyuはモデルのプールを経由して、エージェントの会話（ツールコールとツール結果を含む）をそのままvLLMに渡す（`upstream_chat_models`）。オーケストレーションはなく、L3の1APIコールはL1の1APIコール。DeepSeek 6GPU maxは `examples/deepseek-v4.1-flash-6gpu`、GLM 6GPU maxは `examples/glm-5.3-flash-6gpu`。エージェントは全APIコールに推論設定maxを付けた。
+Kairyuはモデルのプールを経由して、エージェントの会話（ツールコールとツール結果を含む）をそのままvLLMに渡す（`upstream_chat_models`）。オーケストレーションはなく、L3の1APIコールはL1の1APIコール。DeepSeek 6GPU maxは `examples/deepseek-v4.1-flash-6gpu`（vLLMは2026-09-30のnightly、L1の既定のサンプリングはtemperature 1.0・top_p 0.95）、DeepSeek-1017 6GPU maxは `examples/deepseek-v4.1-flash-1017-6gpu`（vLLM v0.32.0、L1の既定はtemperature 1.0・top_p 1.0。どちらもエージェントはサンプリングを指定しない）、GLM 6GPU maxは `examples/glm-5.3-flash-6gpu`。エージェントは全APIコールに推論設定maxを付けた。
 
 ### 数え方
 
@@ -313,6 +337,7 @@ Kairyuはモデルのプールを経由して、エージェントの会話（�
 - **DeepSeek+Quyet 8GPU highの段階別の本文**：answerとTHINKは、公開した応答から数えた。candidatesの本文は記録に残らないため推定した。answer段階の入力から、L3入力、指示文（486トークン）、判定の文章を引いた残りを、候補の本文としている。修正前の下書き（102回）は、修正後と同じ大きさと仮定した。推定値には「約」を付けた。
 - **DeepSeek 6GPU max**：L3の1APIコールはDeepSeekへのL1の1APIコールで、L3とL1は1対1（途中で切れたL3の1回は除く）。入力はAPIが返した `prompt_tokens`（会話をそのまま渡すので、DeepSeekが読んだトークン数）。APIコール300回を抜き出し、`/tokenize` で数えた値と300件とも一致した。本文とthinkingはDeepSeek 8GPU highと同じ数え方。APIコール300回で本文と `reasoning_content` の合計は `completion_tokens` より1.36%少なかった（差の内訳は切り分けていない）。ツールコールは応答が返した数。エージェントがタスクの中から同じAPIを直接呼んだ89回（upstreamのコードを尋ねる短い会話。推論設定はmaxではない）は、エージェントの応答に含めず別に示した。
 - **GLM 6GPU max**：DeepSeek 6GPU maxと同じ数え方。入力の抜き取り300件は `/tokenize` と300件とも一致した。APIコール300回で本文と `reasoning_content` をGLMのトークナイザーで数えた合計は、`completion_tokens` より4.68%多かった（差の内訳は切り分けていない）。タスクの中からAPIを直接呼んだAPIコールはなかった。
+- **DeepSeek-1017 6GPU max**：DeepSeek 6GPU maxと同じ数え方。入力はAPIが返した `prompt_tokens` で、抜き取り300件は `/tokenize` と300件とも一致した。APIコール300回で本文と `reasoning_content` の合計は `completion_tokens` より0.83%多かった（差の内訳は切り分けていない）。会話は113本（1問1本）で、タスクの中からAPIを直接呼んだAPIコールはなかった。
 - **Quyet**は確率を読むだけで、Kairyuの記録上の出力は0（vLLM上は1問1トークン）。APIコール数は、QuyetへのHTTPリクエストの数で数えた。候補判定は32問ずつに分けて読むので、L3の1APIコールで約3回になる。
 
 ## 7. 採点に関する既知の報告（2026-10-11確認）
@@ -457,6 +482,7 @@ APIコール数はassistantメッセージ数（エージェントが応答を�
 | DeepSeek+Quyet 8GPU high | `results/deepswe-quyet-verified-tool-8w-20261011-r1/` | `results/deepswe-quyet-verified-tool-8w-20261011-r1-telemetry/` | — | `completed` |
 | DeepSeek 6GPU max | `results/deepswe-deepseek-v4.1-flash-6gpu-max-8w-20261013-r1/` | `results/deepswe-deepseek-v4.1-flash-6gpu-max-8w-20261013-r1-telemetry/` | 同ディレクトリの `wiki-figures/` | `partial`（採点の時間切れ2問） |
 | GLM 6GPU max | `results/deepswe-glm-5.3-flash-6gpu-max-8w-20261014-r1/` | `results/deepswe-glm-5.3-flash-6gpu-max-8w-20261014-r1-telemetry/` | 同ディレクトリの `wiki-figures/` | `partial`（採点の時間切れ1問） |
+| DeepSeek-1017 6GPU max | `results/deepswe-deepseek-v4.1-flash-1017-6gpu-max-8w-20261019-r1/`（ホストのNVMe上にある同じcommitのkairyu-bench、`/mnt/nvme/kairyu/bench-1017/kairyu-bench/`） | `results/deepswe-deepseek-v4.1-flash-1017-6gpu-max-8w-20261019-r1-telemetry/` | 同ディレクトリの `wiki-figures/` | `partial`（採点の時間切れ2問） |
 
 DeepSeek 8GPU highとDeepSeek+Quyet 8GPU highの`normalized/deepswe.json`も`completed`。スコアの出典は各ディレクトリの`report.md`、問題別内訳は公式trial結果と応答trajectory。
 
