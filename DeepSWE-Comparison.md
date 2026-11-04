@@ -1,10 +1,12 @@
-# DeepSWE v1.1 実測結果：DeepSeek V4.1 Flash（0909・1017）・GLM-5.3-Flash（Kairyu経由、6GPU・8GPU）と他モデルとの比較
+# DeepSWE v1.1 実測結果：DeepSeek V4.1 Flash（0909・1017）・GLM-5.3-Flash・Gemma 4 31B（Kairyu経由、6GPU・8GPU）と他モデルとの比較
 
-更新日: 2026-10-20（DeepSeek-V4.1-Flash-1017を8GPU（TP8/EP8）・推論設定maxでmini-swe-agentを使って動かしたrun「DeepSeek-1017 8GPU max」を追加。あわせて、正解の重なりの表のうちDeepSeek Harnessの2構成とDeepSeek 8GPU highの2行を訂正（DeepSeek 8GPU highで時間制限に達した1問を正解に数えていた。訂正前は55/21/13/89と58/25/10/93）。同日先に、DeepSeek-V4.1-Flash-1017を8GPU（TP8/EP8）・推論設定maxでDeepSeek Harnessを使って動かしたrun「DeepSeek-1017 8GPU max（DeepSeek Harness）」を追加。2026-10-19に、エージェントをDeepSeek Harness（dsh 0.2.1rc2）に替え、DeepSeek-V4.1-Flash-1017を6GPU・推論設定maxで動かしたrun「DeepSeek-1017 6GPU max（DeepSeek Harness）」を追加。同日先に、Kairyu経由でDeepSeek-V4.1-Flash-1017（2026-10-17公開の重み）を6GPU・推論設定maxで動かしたrun「DeepSeek-1017 6GPU max」を追加。公式リーダーボードJSONを2026-10-19に再取得し、全70設定の採点値が変わっていないことを確認。2026-10-15は構成名を「モデル GPU数 推論設定」に統一し、旧「DeepSeek直接」はKairyu経由の8GPU・high（example `deepseek-v4.1-flash-8gpu`）だったため名前と条件を訂正。数える単位を「APIコール数」（L3・L1）と「ツールコール数」の2つに統一（旧「手数」「応答回数」「呼び出し」「読み取り」）。測定値は変更なし。Kairyu経由でDeepSeek V4.1 FlashとGLM-5.3-Flashをそれぞれ6GPU・推論設定maxで動かしたrunを追加。2026-10-12にKairyu verified-tool runと、APIコール数・トークン数の内訳を追加。他モデルの公開値は2026-09-30に公式JSONで再確認。2026-10-11は公式JSONに到達できず、第三者の写しで照合）
+更新日: 2026-11-05（Gemma 4 31B base、8GPU・32並列・native thinking ONの113問×1回を追加。正解1/113、未採点0。詳細は第10節）
+
+前回までの更新記録: 2026-10-20（DeepSeek-V4.1-Flash-1017を8GPU（TP8/EP8）・推論設定maxでmini-swe-agentを使って動かしたrun「DeepSeek-1017 8GPU max」を追加。あわせて、正解の重なりの表のうちDeepSeek Harnessの2構成とDeepSeek 8GPU highの2行を訂正（DeepSeek 8GPU highで時間制限に達した1問を正解に数えていた。訂正前は55/21/13/89と58/25/10/93）。同日先に、DeepSeek-V4.1-Flash-1017を8GPU（TP8/EP8）・推論設定maxでDeepSeek Harnessを使って動かしたrun「DeepSeek-1017 8GPU max（DeepSeek Harness）」を追加。2026-10-19に、エージェントをDeepSeek Harness（dsh 0.2.1rc2）に替え、DeepSeek-V4.1-Flash-1017を6GPU・推論設定maxで動かしたrun「DeepSeek-1017 6GPU max（DeepSeek Harness）」を追加。同日先に、Kairyu経由でDeepSeek-V4.1-Flash-1017（2026-10-17公開の重み）を6GPU・推論設定maxで動かしたrun「DeepSeek-1017 6GPU max」を追加。公式リーダーボードJSONを2026-10-19に再取得し、全70設定の採点値が変わっていないことを確認。2026-10-15は構成名を「モデル GPU数 推論設定」に統一し、旧「DeepSeek直接」はKairyu経由の8GPU・high（example `deepseek-v4.1-flash-8gpu`）だったため名前と条件を訂正。数える単位を「APIコール数」（L3・L1）と「ツールコール数」の2つに統一（旧「手数」「応答回数」「呼び出し」「読み取り」）。測定値は変更なし。Kairyu経由でDeepSeek V4.1 FlashとGLM-5.3-Flashをそれぞれ6GPU・推論設定maxで動かしたrunを追加。2026-10-12にKairyu verified-tool runと、APIコール数・トークン数の内訳を追加。他モデルの公開値は2026-09-30に公式JSONで再確認。2026-10-11は公式JSONに到達できず、第三者の写しで照合）
 
 ## 1. 測定結果の概要
 
-DeepSWE v1.1の全113問を、8つの構成で1周ずつ実測した。表の値は113問の合計。8構成ともKairyu経由。エージェントは、DeepSeek-1017 6GPU max（DeepSeek Harness）とDeepSeek-1017 8GPU max（DeepSeek Harness）の2構成がDeepSeek公式のDeepSeek Harness（dsh。Anthropic Messages APIを使う）で、他の6構成はmini-swe-agent（Chat Completions APIを使う）。DeepSeek V4.1 Flashは2026-09-09公開の重み（0909）、DeepSeek-1017は2026-10-17公開の更新版の重み（DeepSeek-V4.1-Flash-1017。構造・トークナイザーは0909と同じ）。数える単位は2つだけ使う。**APIコール数**はAPIを呼んだ回数で、**L3**はエージェントがKairyuのAPIを呼んだ回数（エージェントから見た量。公式リーダーボードの `mean_agent_steps` と同じ）、**L1**はKairyuが各モデルを呼んだ回数（計算量）。**ツールコール数**は、L3のAPIコールの応答に入っていてエージェントが実行したコマンド（bash）の数で、1回のAPIコールに複数入ることがある。トークン数もL3とL1に分ける。1つのモデルに会話をそのまま渡す構成（DeepSeek 8GPU high、DeepSeek 6GPU max、DeepSeek-1017 6GPU max、DeepSeek-1017 8GPU max、DeepSeek-1017 6GPU max（DeepSeek Harness）、DeepSeek-1017 8GPU max（DeepSeek Harness）、GLM 6GPU max）では、L3の1コールがL1の1コールなのでL3とL1は同じ。DeepSeek+Quyet 8GPU high（オーケストレーション）では、L3の1コールの中でDeepSeekとQuyetを複数回呼ぶ。
+DeepSWE v1.1の全113問を、9つの構成で1周ずつ実測した。表の値は113問の合計。9構成ともKairyu経由。エージェントは、DeepSeek-1017 6GPU max（DeepSeek Harness）とDeepSeek-1017 8GPU max（DeepSeek Harness）の2構成がDeepSeek公式のDeepSeek Harness（dsh。Anthropic Messages APIを使う）で、他の7構成はmini-swe-agent（Chat Completions APIを使う）。DeepSeek V4.1 Flashは2026-09-09公開の重み（0909）、DeepSeek-1017は2026-10-17公開の更新版の重み（DeepSeek-V4.1-Flash-1017。構造・トークナイザーは0909と同じ）。数える単位は2つだけ使う。**APIコール数**はAPIを呼んだ回数で、**L3**はエージェントがKairyuのAPIを呼んだ回数（エージェントから見た量。公式リーダーボードの `mean_agent_steps` と同じ）、**L1**はKairyuが各モデルを呼んだ回数（計算量）。**ツールコール数**は、L3のAPIコールの応答に入っていてエージェントが実行したコマンド（bash）の数で、1回のAPIコールに複数入ることがある。トークン数もL3とL1に分ける。1つのモデルに会話をそのまま渡す構成（DeepSeek 8GPU high、DeepSeek 6GPU max、DeepSeek-1017 6GPU max、DeepSeek-1017 8GPU max、DeepSeek-1017 6GPU max（DeepSeek Harness）、DeepSeek-1017 8GPU max（DeepSeek Harness）、GLM 6GPU max）では、L3の1コールがL1の1コールなのでL3とL1は同じ。DeepSeek+Quyet 8GPU high（オーケストレーション）では、L3の1コールの中でDeepSeekとQuyetを複数回呼ぶ。
 
 | 構成 | モデル | 推論の経路 | 推論設定 | 正解 / 113 | pass@1 | L3：APIコール数 | L1：APIコール数 | L3：入力トークン | L1：入力トークン | L3：出力トークン | L1：出力トークン | 所要時間 |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -16,6 +18,9 @@ DeepSWE v1.1の全113問を、8つの構成で1周ずつ実測した。表の値
 | DeepSeek-1017 6GPU max（DeepSeek Harness） | DeepSeek V4.1 Flash 1017（GPU 0〜5） | Kairyu経由（会話をそのまま渡す。Anthropic Messages） | max | 76 | 67.26% | 10,768 | 10,768 | 1,092,145,731 | 1,092,145,731 | 8,978,878 | 8,978,878 | 6時間20分32秒 |
 | DeepSeek-1017 8GPU max（DeepSeek Harness） | DeepSeek V4.1 Flash 1017（GPU 0〜7） | Kairyu経由（会話をそのまま渡す。Anthropic Messages） | max | 83 | 73.45% | 10,753 | 10,753 | 1,105,991,109 | 1,105,991,109 | 9,331,790 | 9,331,790 | 4時間33分02秒 |
 | GLM 6GPU max | GLM-5.3-Flash（GPU 0〜5） | Kairyu経由（会話をそのまま渡す） | max | 72 | 63.72% | 15,396 | 15,394 | 1,743,101,269 | 1,743,101,269 | 9,394,424 | 9,394,424 | 11時間21分45秒 |
+| Gemma 4 31B base 8GPU thinking ON (c32) | Gemma 4 31B（GPU 0〜7、TP2×4、MTP4） | Kairyu経由（会話をそのまま渡す） | native thinking ON（追加thinking capなし） | 1 | 0.88% | 8,274 | 未計測 | 379,689,393 | 未計測 | 3,488,483 | 未計測 | 2時間06分49秒 |
+
+Gemma 4のL1は独立に計測していないため未計測とし、L3と同数とは推定していない。実行条件、途中runの除外、提出状況は[第10節](#gemma4-base-c32-thinking-20261104-r3)に記載。
 
 1問あたりの値は[3. APIコール数・トークン数・時間](#3-測定結果apiコール数トークン数時間)、数え方は[6. 測定の条件と数え方](#6-測定の条件と数え方)。
 
@@ -33,6 +38,7 @@ DeepSWE v1.1の全113問を、8つの構成で1周ずつ実測した。表の値
 | DeepSeek-1017 6GPU max（DeepSeek Harness） | 76 | 37 | 0 | 0問 | なし |
 | DeepSeek-1017 8GPU max（DeepSeek Harness） | 83 | 30 | 0 | 0問 | なし |
 | GLM 6GPU max | 72 | 41 | 1（採点の時間切れ） | 0問 | なし |
+| Gemma 4 31B base 8GPU thinking ON (c32) | 1 | 112 | 0 | 0問 | なし |
 
 時間制限到達は公式規則に従い不正解。未採点の問題も不正解として数え、再実行していない。
 
@@ -574,5 +580,46 @@ APIコール数はassistantメッセージ数（エージェントが応答を�
 | DeepSeek-1017 8GPU max（DeepSeek Harness） | `results/deepswe-dsh-deepseek-v4.1-flash-1017-8gpu-max-8w-20261020-r1/`（DeepSeek-1017 6GPU max（DeepSeek Harness）と同じ、ホストのNVMe上にあるkairyu-bench PR #31 `4b53d33`、`/mnt/nvme/kairyu/bench-pr31/kairyu-bench/`） | `results/deepswe-dsh-deepseek-v4.1-flash-1017-8gpu-max-8w-20261020-r1-telemetry/` | 同ディレクトリの `wiki-figures/` | `completed` |
 
 DeepSeek 8GPU highとDeepSeek+Quyet 8GPU highの`normalized/deepswe.json`も`completed`。スコアの出典は各ディレクトリの`report.md`、問題別内訳は公式trial結果と応答trajectory。
+
+<a id="gemma4-base-c32-thinking-20261104-r3"></a>
+
+## 10. Gemma 4 31B base：8GPU・32並列・native thinking ON（2026-11-05追記）
+
+重み編集前の基準測定。Gemma 4 exampleの元checkpointをGPU 0〜7、TP2×4 replica、MTP4で提供した。全4 replicaの起動設定とcheckpointの記録・label・mount一致を事前確認し、native thinkingをONに固定した。追加のthinking-token budget/capは設定していない。APIの数値effort100は非対応であり、effort100として実行した結果ではない。通常のcontext・出力・タスク時間上限は維持した。
+
+mini-swe-agentはeffort・samplingをリクエストで上書きせず、サーバーのthinking ON設定と元checkpointのgeneration_configを使用した。以下のreasoning_effort=server_defaultはこの検証済み既定を意味する。根拠はホスト上のprovenance/reasoning-policy.jsonとprovenance/gemma4-base-c32-thinking-20261104-r3-thinking.json。guardは起動設定の検証であり、各リクエストのattestationや全重みの再hashではない。
+
+全113問×1回の採点が完了。run.json・normalized結果・公式集計はすべてcompleted。未採点0、実行例外0、試行の再実行0。
+
+| 構成 | モデル | 推論の経路 | 推論設定 | 正解 / 113 | pass@1 | L3：APIコール数 | L1：APIコール数 | L3：入力トークン | L1：入力トークン | L3：出力トークン | L1：出力トークン | 所要時間 |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Gemma 4 31B base 8GPU thinking ON (c32) | Gemma 4 31B（GPU 0〜7、TP2×4、MTP4） | Kairyu経由（会話をそのまま渡す） | native thinking ON（追加thinking capなし） | 1 | 0.88% | 8,274 | 未計測 | 379,689,393 | 未計測 | 3,488,483 | 未計測 | 2時間06分49秒 |
+
+正解 1、採点済み不正解 112、未採点 0。未採点を不正解に変換していません。
+未採点のエラー種類: {}。
+canonical結果の例外種類: {}。
+
+L3の値は各canonical result.json の agent_result.n_agent_steps / n_input_tokens / n_output_tokens の合計です。API再試行・切断や置換されたtrialの全消費を網羅するtelemetryではありません。L1の計測がないため、L3と同数とは推定せず「未計測」としました。欠測値も0に置き換えていません。所要時間はrun.jsonの開始から終了までです。
+
+- Run: gemma4-base-c32-thinking-20261104-r3
+- 保存先: /home/y-takagi/kairyu-bench/results/gemma4-base-c32-thinking-20261104-r3
+- Checkpoint tree SHA-256: cab440f871a32b5ea1c12364db7dd35ac8768a83b413ca24bbc18d6478eccbd9
+- kairyu-bench: 85461e5e30c86cccd9987980e2ebd2555095aa18 / kairyu: eb667bdd77fe7c42383f8eca655c877dfa799ed9
+- DeepSWE v1.1、113問×1回、32並列、mini-swe-agent 2.4.6、Chat Completions
+- Dataset revision: 0b9fabbb63b9104d678fe965e1632f2dd9eaa2ea / Pier: 0c802fc067a425345b24d1c69411aa98acf61a1d
+- 条件: {"adapter_sha256": "a3ebcf772fba4c2aabe365c5346120df3c57367714129dc81f2092c15c868ca3", "agent_lock_sha256": "4cb499a6388e1cc6f1b14eb0124725014ac4b8e0a10db5390accae990a44566e", "agent_revision": "a83fcae82d2a08f0ee0c688f9d137b3566c097f8", "agent_setup_timeout_multiplier": 4, "agent_version": "2.4.6", "api_timeout_seconds": 3600, "attempts_per_task": 1, "benchmark_version": "1.1", "error_policy": "deepswe-v1.1-provider-verifier-network-excluded-v1", "max_retries": 3, "model_class": "litellm", "reasoning_effort": "server_default", "timeout_multiplier": 1, "transport": "chat_completions", "workers": 32}
+
+初回 gemma4-base-c32-20261104 はECRの429と専用Docker daemonのアドレスプール枯渇により採点前（0/113）で停止しました。その結果は保持し、この比較の分子・分母・所要時間・API量から除外しています。
+
+再実行前の gemma4-base-c32-20261104-r2 は、ユーザーの推論effort再確認・再実行指示により正常停止しました。113問中16問採点・正解0問の未完走runで、全問評価の結果ではありません。この比較の分子・分母・所要時間・API量には含めず、結果は保存しています。停止記録: /mnt/nvme/kairyu/wsp/gemma4-coding-20261104/provenance/superseded-baseline-r2.json。
+
+### 提出内容と解釈
+
+113問中76問の提出パッチが0 byteだった。公式verifierは元のソース状態で採点し、その公式結果を集計している。空パッチの全件を「編集なし」とは解釈しない。確認したeffect-sse-httpapi-streamingとfastapi-implicit-head-optionsでは編集があったがcommitがなく、公式タスクのcommit要求と、base commitからHEADまでを取る公式collectorの条件を満たさなかった。system promptにgit/commit禁止はなかった。未提出編集の機能正否はこの採点から判断できない。
+
+正解はclaude-code-by-agents-recursive-delegation（F2P7/7、P2P31/31）。verifierログにNode heap OOMはあるが、公式対象の採点は全成功のため公式PASSを維持した。eicrud-keyset-pagination-cursorにはMongo接続切断・mongod abortと後続timeoutがあり、根因は保存artifactだけでは確定できない。公式reward 0を維持し、未採点への変更や再実行は行っていない。
+
+L3 APIコール数8,274とツールコール数8,274は別々に集計した値で、このrunでは一致した。集計結果は /mnt/nvme/kairyu/wsp/gemma4-coding-20261104/reporting/baseline-r3-final/（summary.json、tasks.csv、wiki-draft.md）に保存。空パッチと公式F2P/P2Pの監査には/mnt/nvme/kairyu/wsp/gemma4-coding-20261104/reporting/verifier_status.pyを使用した。
+
 
 [Wikiホーム](Home) · [SWE-bench Pro比較](Benchmark-Results)
